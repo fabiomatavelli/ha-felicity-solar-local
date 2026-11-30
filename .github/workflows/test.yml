@@ -48,3 +48,5 @@ jobs:
         uses: py-cov-action/python-coverage-comment-action@v3
         with:
           GITHUB_TOKEN: ${{ github.token }}
+          # Green from the same 95% floor as fail_under in pyproject.toml (default is 100).
+          MINIMUM_GREEN: 95
