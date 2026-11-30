@@ -20,11 +20,11 @@ weekly; review and merge it like any other PR (it goes through the same required
 ```console
 ruff check .
 ruff format --check .
-pytest
+pytest --cov
 ```
 
 All must pass before a PR can be merged (enforced by CI - see `.github/workflows/test.yml`
-and `validate.yml`, which also run `hassfest` and the HACS validation action).
+and `validate.yml`, which also run `hassfest` and the HACS validation action). `pytest --cov` also fails if coverage drops below the `fail_under` set in `pyproject.toml`.
 
 ## Adding a new battery model profile
 
