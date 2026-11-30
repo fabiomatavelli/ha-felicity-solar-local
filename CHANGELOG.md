@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.11.0...v1.12.0) (2026-11-30)
+
+
+### Features
+
+* **profiles:** add verified LUX-X-96050HG01 (SubType 101) profile ([#122](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/122)) ([#123](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/123)) ([7682569](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/7682569209819cd13669081bda220c8b6a6f1d3f))
+
 ## [1.11.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.10.0...v1.11.0) (2026-11-15)
 
 
