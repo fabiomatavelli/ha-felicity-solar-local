@@ -543,7 +543,8 @@ LUX_E_48250LG03_PROFILE = BatteryProfile(
 # tests/fixtures/lux_y_48100hg01_response.json for a real payload.
 # The vendor app shows BatcelList[0] as 16 module-voltage slots, unused ones at 0.
 HV_MAX_MODULES = 16
-# Stack size assumed when BMSpara[0][0] is missing or out of range: the only size tested.
+# Stack size assumed when BMSpara[0][0] is missing or out of range: the 5-module LUX-Y stack.
+# A 12-module LUX-X-96050HG01 (#122) also reported its own count there.
 HV_DEFAULT_MODULES = 5
 
 
@@ -562,7 +563,7 @@ def _hv119_module_count(raw: dict[str, Any]) -> int:
 def _hv119_location(
     raw: dict[str, Any], key: str, col: int, *, max_position: int, module_count: int
 ) -> tuple[int, int] | None:
-    """Decode packed Type 119/201 module and cell/probe position.
+    """Decode packed Type 119 (SubType 101/201) module and cell/probe position.
 
     The high byte is the zero-based module index, the low byte is the
     zero-based cell/probe index. Codes 12 and 258 are 1/13 and 2/3.

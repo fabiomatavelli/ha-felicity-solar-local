@@ -782,6 +782,9 @@ def test_hv_rejects_other_model(lux_y_48100hg01_response: dict[str, Any]) -> Non
     raw = {**lux_y_48100hg01_response, "Type": 112}
     with pytest.raises(ValueError, match="119"):
         LUX_Y_48100HG01_PROFILE.parse(raw)
+    raw = {**lux_y_48100hg01_response, "SubType": 7353}
+    with pytest.raises(ValueError, match="119"):
+        LUX_Y_48100HG01_PROFILE.parse(raw)
 
 
 def test_hv_temperature_position_codes_confirmed_in_shine(
