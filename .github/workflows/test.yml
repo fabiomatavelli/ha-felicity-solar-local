@@ -33,10 +33,31 @@ jobs:
   pytest:
     name: Pytest
     runs-on: ubuntu-latest
+    permissions:
+      # The coverage step pushes the badge to the python-coverage-comment-action-data branch
+      # (on main) and comments on the PR (on same-repo PRs; fork PRs go through coverage-comment.yml).
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       - run: pip install -r requirements-test.txt
-      - run: pytest
+      - run: pytest --cov --cov-report=term --cov-report=markdown-append:"$GITHUB_STEP_SUMMARY"
+      - name: Coverage badge / PR comment
+        id: coverage_comment
+        # Also when tests or the coverage floor fail: that's when the uncovered lines matter most.
+        if: ${{ !cancelled() }}
+        uses: py-cov-action/python-coverage-comment-action@v3
+        with:
+          GITHUB_TOKEN: ${{ github.token }}
+          # Green from the same 95% floor as fail_under in pyproject.toml (default is 100).
+          MINIMUM_GREEN: 95
+      - name: Store the PR comment for coverage-comment.yml
+        # Only written when the token can't comment itself (PRs from forks).
+        if: ${{ !cancelled() && steps.coverage_comment.outputs.COMMENT_FILE_WRITTEN == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-coverage-comment-action
+          path: python-coverage-comment-action.txt

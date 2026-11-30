@@ -33,7 +33,7 @@ since a squash-merge uses the PR title as the commit `release-please` sees on `m
 ## Before committing
 
 - `ruff check .` and `ruff format --check .` must pass.
-- `pytest` must pass (`pip install -r requirements-test.txt` first).
+- `pytest --cov` must pass (`pip install -r requirements-test.txt` first); CI fails if coverage drops below the `fail_under` set in `pyproject.toml`.
 - Never commit real LAN IP addresses, hostnames, or credentials. Tests and fixtures use
   `tests/fixtures/sample_response.json` (a real but non-identifying device payload) and
   placeholder IPs like `192.168.1.50` - not anyone's actual network.
