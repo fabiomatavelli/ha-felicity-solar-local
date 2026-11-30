@@ -26,6 +26,8 @@ pythonpath = ["."]
 [tool.coverage.run]
 source = ["custom_components.felicity_solar_local"]
 branch = true
+# Required by python-coverage-comment-action (coverage badge in CI).
+relative_files = true
 
 [tool.coverage.report]
 show_missing = true
