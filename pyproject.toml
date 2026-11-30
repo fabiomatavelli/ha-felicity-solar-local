@@ -22,3 +22,13 @@ known-first-party = ["custom_components.felicity_solar_local"]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["custom_components.felicity_solar_local"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+# Current coverage is ~96%; fail CI if a change drops it noticeably.
+fail_under = 95
