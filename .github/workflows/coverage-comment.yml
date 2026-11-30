@@ -1,0 +1,23 @@
+name: Coverage Comment
+
+# Posts the coverage comment on PRs from forks, whose Test run only has a read-only token.
+# Safe with a write token because nothing from the PR is checked out or run: it only posts the
+# comment text the Test run stored as an artifact.
+on:
+  workflow_run:
+    workflows: [Test]
+    types: [completed]
+
+jobs:
+  comment:
+    name: Post coverage comment
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    permissions:
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: py-cov-action/python-coverage-comment-action@v3
+        with:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_PR_RUN_ID: ${{ github.event.workflow_run.id }}
