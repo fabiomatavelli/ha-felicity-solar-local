@@ -30,5 +30,5 @@ branch = true
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
-# Current coverage is ~96%; fail CI if a change drops it noticeably.
+# Fail CI if a change lands without tests and drops coverage noticeably.
 fail_under = 95
