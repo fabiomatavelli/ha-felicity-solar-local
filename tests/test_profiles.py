@@ -18,6 +18,7 @@ from custom_components.felicity_solar_local.profiles import (
     FLB48314TG1H_PROFILE,
     LUX_E_48100LG03_PROFILE,
     LUX_E_48250LG03_PROFILE,
+    LUX_X_96050HG01_PROFILE,
     LUX_Y_48100HG01_PROFILE,
     PROFILES,
     firmware_version,
@@ -580,6 +581,7 @@ def test_is_inverter_payload_detects_type81_inverter(
         "fla48460tg2_response",
         "lux_e_48100lg03_response",
         "lux_e_48250lg03_response",
+        "lux_x_96050hg01_response",
         "lux_y_48100hg01_response",
     ],
 )
@@ -629,6 +631,46 @@ def test_fla24460_eu_core_fields_scale_like_common_profile(
     assert data["discharge_voltage_limit"] == 24.0
     assert data["charge_current_limit"] == 0.0
     assert data["discharge_current_limit"] == 200.0
+
+
+# --- Felicity LUX-X-96050HG01 high-voltage stack, Type 119 / SubType 101 (issue #122) ---
+
+
+def test_select_profile_matches_lux_x_96050hg01(lux_x_96050hg01_response: dict[str, Any]) -> None:
+    profile = select_profile(lux_x_96050hg01_response)
+    assert profile is LUX_X_96050HG01_PROFILE
+    assert profile.name == "LUX-X-96050HG01"
+    assert profile.confidence == "verified"
+
+
+def test_lux_x_96050hg01_matches_vendor_app(lux_x_96050hg01_response: dict[str, Any]) -> None:
+    data = LUX_X_96050HG01_PROFILE.parse(lux_x_96050hg01_response)
+    assert data["voltage"] == 633.4
+    assert data["current"] == -0.4
+    assert data["power"] == -253.36
+    assert data["charging_state"] == "discharging"
+    assert data["soc"] == 54.0
+    assert data["capacity"] == 50.0
+    # BtemList holds unrelated fields on this model; BTemp[0] is the bank max/min (app: 12/9 °C).
+    assert data["temperature_1"] is None
+    assert data["temperature_max"] == 12.0
+    assert data["temperature_min"] == 9.0
+    # BTemp[1] = [257, 513]: the app shows "2-1" and "3-1" (zero-based probe).
+    assert (data["temperature_max_module"], data["temperature_max_probe"]) == (2, 2)
+    assert (data["temperature_min_module"], data["temperature_min_probe"]) == (3, 2)
+    # BMaxMin[1] = [12, 512]: the app shows "1-12" and "3-0" (zero-based cell).
+    assert data["max_cell_voltage"] == 3.287
+    assert data["min_cell_voltage"] == 3.282
+    assert (data["max_cell_module"], data["max_cell_index"]) == (1, 13)
+    assert (data["min_cell_module"], data["min_cell_index"]) == (3, 1)
+    assert data["min_cell_number"] == 33
+    # 12 modules (BMSpara[0][0]); the slots past them stay missing rather than 0 V.
+    assert data["hv_module_1_voltage"] == 52.36
+    assert data["hv_module_12_voltage"] == 52.37
+    assert data["hv_module_13_voltage"] is None
+    assert data["cell_1_voltage"] == 3.284
+    assert data["charge_voltage_limit"] == 710.4
+    assert data["discharge_voltage_limit"] == 518.4
 
 
 # --- Felicity LUX-Y-48100HG01 high-voltage stack, Type 119 / SubType 201 ---
