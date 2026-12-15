@@ -183,7 +183,7 @@ async def test_invert_current_sign_is_null_safe(
     hass: HomeAssistant, sample_response: dict[str, Any]
 ) -> None:
     coordinator = _make_coordinator(hass)
-    modified = {**sample_response, "BattList": [[54040, 65535], [-1, -1]]}
+    modified = {**sample_response, "BattList": [[54040, 65535], [65535, -1]]}
 
     with (
         patch(API_PATH, AsyncMock(return_value=modified)),
