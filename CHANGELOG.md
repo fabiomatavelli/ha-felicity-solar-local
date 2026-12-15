@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.12.0...v1.12.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **profiles:** read raw -1 as -0.1 instead of unknown and name FLA48200-P ([#129](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/129)) ([#130](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/130)) ([a75a361](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/a75a361da4fd37b214c816ba4e0a36ef76e24d55))
+
 ## [1.12.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.11.0...v1.12.0) (2026-11-30)
 
 
