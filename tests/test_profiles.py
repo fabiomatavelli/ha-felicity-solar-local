@@ -88,10 +88,26 @@ def test_parse_is_null_safe(sample_response: dict[str, Any]) -> None:
     assert data["voltage"] is not None
 
 
-def test_parse_treats_sentinels_as_missing(sample_response: dict[str, Any]) -> None:
-    modified = {**sample_response, "BattList": [[54040, 65535], [-1, -1]]}
+@pytest.mark.parametrize("sentinel", [None, 65535, 32767])
+def test_parse_treats_sentinels_as_missing(sample_response: dict[str, Any], sentinel: Any) -> None:
+    modified = {**sample_response, "BattList": [[54040, 65535], [sentinel, -1]]}
     data = FLB48314TG1H_PROFILE.parse(modified)
     assert data["current"] is None
+    assert data["power"] is None
+
+
+def test_parse_keeps_raw_minus_one_as_a_reading(sample_response: dict[str, Any]) -> None:
+    # Issue #129: an idle pack hovering around 0 A reports -0.1 A as raw -1.
+    modified = {
+        **sample_response,
+        "BattList": [[55130, 65535], [-1, -1]],
+        "BtemList": [[-1, 0, 10, 10] + [32767] * 4],
+    }
+    data = FLB48314TG1H_PROFILE.parse(modified)
+    assert data["current"] == -0.1
+    assert data["power"] == -5.51
+    assert data["temperature_1"] == -0.1
+    assert data["temperature_min"] == -0.1
 
 
 def test_parse_temperature_max_min_are_none_when_all_probes_sentinel(
@@ -470,6 +486,7 @@ def test_lux_e_48100lg03_core_fields_scale_like_common_profile(
 def test_select_profile_matches_lux_e_48250lg03(lux_e_48250lg03_response: dict[str, Any]) -> None:
     assert select_profile(lux_e_48250lg03_response) is LUX_E_48250LG03_PROFILE
     assert LUX_E_48250LG03_PROFILE.confidence == "verified"
+    assert LUX_E_48250LG03_PROFILE.name == "LUX-E-48250LG03 / FLA48200-P"
 
 
 def test_lux_e_48250lg03_temperatures_come_from_btemlist_not_btemp(

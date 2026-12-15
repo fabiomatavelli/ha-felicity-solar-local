@@ -35,7 +35,8 @@ from homeassistant.const import (
 from homeassistant.helpers.entity import EntityCategory
 
 # Sentinel values the firmware uses to mean "this channel is not populated".
-_SENTINELS = (None, 65535, -1, 32767)
+# -1 is not one of them: signed fields use it for a real -0.1 A or -0.1 °C (issue #129).
+_SENTINELS = (None, 65535, 32767)
 
 CELL_COUNT = 16
 
@@ -524,9 +525,11 @@ LUX_E_48100LG03_PROFILE = BatteryProfile(
 # [256, 256] (a bogus 25.6 °C max) while the vendor app showed 20 °C on all four probes,
 # matching BtemList. Voltage, current, SOC, capacity, limits, cell voltages, charging state
 # and the BtemList temperature mapping were cross-checked against the vendor app. Its
-# firmware (M1 519) doesn't send BmsCnt, so cycle_count stays unavailable.
+# firmware (M1 519) doesn't send BmsCnt, so cycle_count stays unavailable. Issue #129: the
+# FLA48200-P (51.2 V/205 Ah) reports the same Type/SubType and its owner confirmed the readings
+# against the vendor app, so the device model names both.
 LUX_E_48250LG03_PROFILE = BatteryProfile(
-    name="LUX-E-48250LG03",
+    name="LUX-E-48250LG03 / FLA48200-P",
     confidence="verified",
     type_code=112,
     subtype_code=7250,
