@@ -7,7 +7,7 @@
 | custom\_components/felicity\_solar\_local/\_\_init\_\_.py |       28 |        1 |        0 |        0 |     96% |        67 |
 | custom\_components/felicity\_solar\_local/api.py          |      154 |       15 |       36 |        6 |     88% |74-75, 169-\>exit, 179, 202, 207-208, 209-\>211, 211-\>exit, 213-214, 260-261, 274-275, 290, 297-298 |
 | custom\_components/felicity\_solar\_local/config\_flow.py |      109 |        3 |       24 |        0 |     98% |     77-79 |
-| custom\_components/felicity\_solar\_local/profiles.py     |      167 |        4 |       42 |        2 |     97% |151-152, 498, 639 |
+| custom\_components/felicity\_solar\_local/profiles.py     |      167 |        4 |       42 |        2 |     97% |151-152, 500, 643 |
 | **TOTAL**                                                 |  **657** |   **23** |  **134** |    **8** | **96%** |           |
 
 5 files skipped due to complete coverage.
