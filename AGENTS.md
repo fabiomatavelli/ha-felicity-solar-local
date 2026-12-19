@@ -8,7 +8,7 @@ A Home Assistant HACS integration (`custom_components/felicity_solar_local`) tha
 Felicity Solar batteries over a local TCP/JSON protocol (port `53970`). See `README.md` for
 the protocol summary and `custom_components/felicity_solar_local/profiles.py` for the
 verified field mapping/scaling - that file's module docstring and the live-validation notes
-in `README.md` are the source of truth for what each device field means. Don't re-derive
+in `docs/verified-profiles.md` are the source of truth for what each device field means. Don't re-derive
 scaling from guesswork; if a field's meaning isn't already documented there, treat it as
 unverified and route it through the raw-data diagnostic sensor rather than inventing a scale.
 
@@ -49,6 +49,13 @@ dispatch point.
 
 Keep model entries sorted by their identifier, inserting new ones in place rather than at the end: the profile constants and the `PROFILES` tuple in `profiles.py` (e.g. `FLA24100_PROFILE`, `FLA24460_EU_PROFILE`, ..., `LUX_E_48250LG03_PROFILE`), the battery fixtures in `tests/conftest.py`, and the parametrized fixture lists in `tests/test_profiles.py` (after `sample_response`, which stays first as the reference payload). The order is cosmetic: each profile matches a unique `Type`/`SubType`.
 
+### Model documentation
+
+- `docs/supported-models.md` is generated from `models.json` and `profiles.py`: never edit it by hand. Run `python3 scripts/render_models_doc.py` after changing either one; `tests/test_render_models_doc.py` fails while it's out of date.
+- A model is listed as verified only if it's in `VERIFIED` in `scripts/render_models_doc.py` (catalog name, with its `Type`/`SubType`). Add it only when that exact model's readings were compared with the vendor app or cloud. A matching payload, or sharing a SubType with a verified model, isn't enough.
+- `docs/verified-profiles.md` holds the notes, by hand: one `###` section per profile, titled with the profile's `name`, with the issue, what was checked, other models seen and caveats.
+- The README table only lists the verified models, with a link to those notes. Keep the notes out of it.
+
 ### Model names
 
 Spell model names exactly as Felicity does, from the battery's label or the official product page (e.g. https://www.felicityess.com/product/lithium-ion-battery-lux-e-48100lg03/), not as the reporter typed them: issue titles and descriptions often use variants like `Lux-e 48100LG03` or `LuxY FLA48300`.
@@ -56,10 +63,10 @@ Spell model names exactly as Felicity does, from the battery's label or the offi
 - Keep the official casing and hyphens: `LUX-E-48100LG03`, `LUX-E-48250LG03`, `LUX-Y-48300LG01`, `FLA48171-EU`.
 - LUX-E and LUX-Y are Felicity series, not separate brands, so don't call them "branded" packs.
 - If a model is also known by another name (e.g. an older designation the reporter used first), put the official name first and the alias in parentheses in the README, e.g. `LUX-Y-48300LG01 (FLA48300)`.
-- In the README "Battery model support" table, every battery row starts with `Felicity Solar` (e.g. `Felicity Solar LUX-E-48100LG03`), including the LUX-E and LUX-Y series.
-- Each battery row's notes describe the pack in the same format: nominal voltage, capacity and cell count, e.g. `48 V/100 Ah, 16-cell pack.` or `24 V/100 Ah, 8-cell pack.`. Take the voltage and capacity from the label or product page (some models are listed as 51.2 V, e.g. `FLA48171-EU`), not from the payload: if `BatsocList[0][2]` disagrees with the nameplate, use the nameplate value and document the mismatch as a caveat. Such a mismatch is expected, not a scaling bug: the BMS reports the capacity class encoded in the `SubType` (e.g. 7353 → 350 Ah), which can be larger than the nameplate, so don't "fix" it in the parser (see the capacity note in `parse_common()` and the README).
-- Keep the battery rows of that table sorted alphabetically by model name (ignoring the `Felicity Solar` prefix), and insert new models in their sorted position rather than at the end. The "Felicity inverters" and "Other Felicity WiFi batteries" rows always stay last.
-- Use the same spelling everywhere it's shown: the profile's `name` (Home Assistant's device model), the README support table, `tests/conftest.py` fixture docstrings and code comments. Python identifiers and fixture file names use the snake/upper-case form (`LUX_E_48100LG03_PROFILE`, `lux_e_48100lg03_response.json`).
+- In the README "Battery model support" table, write the model name alone, without a `Felicity Solar` prefix: every battery here is a Felicity one.
+- Each profile's section in `docs/verified-profiles.md` describes the pack in the same format: nominal voltage, capacity and cell count, e.g. `48 V/100 Ah, 16-cell pack.` or `24 V/100 Ah, 8-cell pack.`. Take the voltage and capacity from the label or product page (some models are listed as 51.2 V, e.g. `FLA48171-EU`), not from the payload: if `BatsocList[0][2]` disagrees with the nameplate, use the nameplate value and document the mismatch as a caveat. Such a mismatch is expected, not a scaling bug: the BMS reports the capacity class encoded in the `SubType` (e.g. 7353 → 350 Ah), which can be larger than the nameplate, so don't "fix" it in the parser (see the capacity note in `parse_common()` and `docs/verified-profiles.md`).
+- Keep the battery rows of that table, and the profile sections in `docs/verified-profiles.md`, sorted alphabetically by model name, and insert new models in their sorted position rather than at the end. The "Felicity inverters" and "Other Felicity WiFi batteries" rows always stay last.
+- Use the same spelling everywhere it's shown: the profile's `name` (Home Assistant's device model), the README support table, `docs/verified-profiles.md`, `tests/conftest.py` fixture docstrings and code comments. Python identifiers and fixture file names use the snake/upper-case form (`LUX_E_48100LG03_PROFILE`, `lux_e_48100lg03_response.json`).
 - Changing a profile's `name` later is safe: it's display-only (device model, entity attribute, diagnostics), and entity unique IDs don't depend on it.
 
 ## Requesting a new battery profile (no code)

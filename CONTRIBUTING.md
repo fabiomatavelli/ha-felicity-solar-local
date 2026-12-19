@@ -39,6 +39,8 @@ To add a profile yourself:
    `confidence="verified"` if you've cross-checked field scaling against another known-good
    source for that same battery (e.g. its cloud app, if it has one).
 4. Add a corresponding test fixture and test cases in `tests/test_profiles.py`.
+5. Add a section for the profile to `docs/verified-profiles.md` (what you checked, and any caveats). If you compared the readings with the app, also add the model to the README table and to `VERIFIED` in `scripts/render_models_doc.py`.
+6. Run `python3 scripts/render_models_doc.py` to regenerate `docs/supported-models.md`.
 
 ## Translations
 

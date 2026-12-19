@@ -4,8 +4,8 @@ The local WiFi protocol (see api.py) returns the same *shape* of JSON across the
 battery family, but exact scaling/meaning is only trusted once verified against real hardware.
 The reference model is the FLB48314TG1-H (Type=112, SubType=7353), cross-checked
 field-by-field against the same battery's readings from Felicity's cloud API; every other
-verified model, with the issue it was reported in and its caveats, is listed in the project
-README's "Battery model support" table.
+verified model, with the issue it was reported in and its caveats, is listed in
+docs/verified-profiles.md.
 
 Profiles are looked up by the device's self-reported ``Type``/``SubType`` codes, so adding
 support for another verified model later is a matter of adding one more ``BatteryProfile``
