@@ -84,7 +84,7 @@ def fla48300_response() -> dict[str, Any]:
 
 @pytest.fixture
 def fla48460tg2_response() -> dict[str, Any]:
-    """Raw device JSON reported by a Felicity Solar FLA48460TG2/GT2 (see issue #50)."""
+    """Raw device JSON reported by a Felicity Solar FLA48460TG2-EU/GT2 (see issue #50)."""
     path = Path(__file__).parent / "fixtures" / "fla48460tg2_response.json"
     return json.loads(path.read_text())
 

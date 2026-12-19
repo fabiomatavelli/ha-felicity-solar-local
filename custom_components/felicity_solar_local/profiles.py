@@ -485,7 +485,7 @@ FLA24100_PROFILE = BatteryProfile(
 # 25.8 °C max) while the vendor app showed 33 °C, matching BtemList. Voltage, current, SOC,
 # limits, cell voltages and the BtemList temperature mapping were cross-checked against the
 # vendor app. Its firmware (M1 522) doesn't send BmsCnt, so cycle_count stays unavailable.
-# Known caveat (same as the FLA48460TG2): BatsocList[0][2] (capacity) reads 500000
+# Known caveat (same as the FLA48460TG2-EU): BatsocList[0][2] (capacity) reads 500000
 # (500.0 Ah), the BMS-reported capacity, while the vendor app and nameplate say 460 Ah.
 FLA24460_EU_PROFILE = BatteryProfile(
     name="FLA24460-EU",
@@ -498,7 +498,7 @@ FLA24460_EU_PROFILE = BatteryProfile(
 # bogus 25.6 °C max) while the vendor app showed 20 °C, matching BtemList. Voltage, current,
 # SOC, cycle count, limits, max/min cell and the BtemList temperature mapping were
 # cross-checked against the vendor app.
-# Known caveat (same as the FLA48460TG2): BatsocList[0][2] (capacity) reads 200000
+# Known caveat (same as the FLA48460TG2-EU): BatsocList[0][2] (capacity) reads 200000
 # (200.0 Ah), the BMS-reported capacity, while the vendor app and nameplate say 171 Ah.
 FLA48171_EU_PROFILE = BatteryProfile(
     name="FLA48171-EU",
@@ -526,7 +526,7 @@ FLA48300_PROFILE = BatteryProfile(
 # nameplate: the BMS reports the capacity class of its SubType (500 Ah for 7500), not the
 # nameplate rating; see parse_common().
 FLA48460TG2_PROFILE = BatteryProfile(
-    name="FLA48460TG2 (GT2)",
+    name="FLA48460TG2-EU (GT2)",
     confidence="verified",
     type_code=112,
     subtype_code=7500,
