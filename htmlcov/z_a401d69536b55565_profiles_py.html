@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="index.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-19 12:34 +0000
+            created at 2026-12-19 12:40 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -569,7 +569,7 @@
     <p class="pln"><span class="n"><a id="t485" href="#t485">485</a></span><span class="t"><span class="com"># 25.8 &#176;C max) while the vendor app showed 33 &#176;C, matching BtemList. Voltage, current, SOC,</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t486" href="#t486">486</a></span><span class="t"><span class="com"># limits, cell voltages and the BtemList temperature mapping were cross-checked against the</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t487" href="#t487">487</a></span><span class="t"><span class="com"># vendor app. Its firmware (M1 522) doesn&#x27;t send BmsCnt, so cycle_count stays unavailable.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t488" href="#t488">488</a></span><span class="t"><span class="com"># Known caveat (same as the FLA48460TG2): BatsocList[0][2] (capacity) reads 500000</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t488" href="#t488">488</a></span><span class="t"><span class="com"># Known caveat (same as the FLA48460TG2-EU): BatsocList[0][2] (capacity) reads 500000</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t489" href="#t489">489</a></span><span class="t"><span class="com"># (500.0 Ah), the BMS-reported capacity, while the vendor app and nameplate say 460 Ah.</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t490" href="#t490">490</a></span><span class="t"><span class="nam">FLA24460_EU_PROFILE</span> <span class="op">=</span> <span class="nam">BatteryProfile</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t491" href="#t491">491</a></span><span class="t">    <span class="nam">name</span><span class="op">=</span><span class="str">&quot;FLA24460-EU&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
@@ -582,7 +582,7 @@
     <p class="pln"><span class="n"><a id="t498" href="#t498">498</a></span><span class="t"><span class="com"># bogus 25.6 &#176;C max) while the vendor app showed 20 &#176;C, matching BtemList. Voltage, current,</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t499" href="#t499">499</a></span><span class="t"><span class="com"># SOC, cycle count, limits, max/min cell and the BtemList temperature mapping were</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t500" href="#t500">500</a></span><span class="t"><span class="com"># cross-checked against the vendor app.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t501" href="#t501">501</a></span><span class="t"><span class="com"># Known caveat (same as the FLA48460TG2): BatsocList[0][2] (capacity) reads 200000</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t501" href="#t501">501</a></span><span class="t"><span class="com"># Known caveat (same as the FLA48460TG2-EU): BatsocList[0][2] (capacity) reads 200000</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t502" href="#t502">502</a></span><span class="t"><span class="com"># (200.0 Ah), the BMS-reported capacity, while the vendor app and nameplate say 171 Ah.</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t503" href="#t503">503</a></span><span class="t"><span class="nam">FLA48171_EU_PROFILE</span> <span class="op">=</span> <span class="nam">BatteryProfile</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t504" href="#t504">504</a></span><span class="t">    <span class="nam">name</span><span class="op">=</span><span class="str">&quot;FLA48171-EU&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
@@ -610,7 +610,7 @@
     <p class="pln"><span class="n"><a id="t526" href="#t526">526</a></span><span class="t"><span class="com"># nameplate: the BMS reports the capacity class of its SubType (500 Ah for 7500), not the</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t527" href="#t527">527</a></span><span class="t"><span class="com"># nameplate rating; see parse_common().</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t528" href="#t528">528</a></span><span class="t"><span class="nam">FLA48460TG2_PROFILE</span> <span class="op">=</span> <span class="nam">BatteryProfile</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t529" href="#t529">529</a></span><span class="t">    <span class="nam">name</span><span class="op">=</span><span class="str">&quot;FLA48460TG2 (GT2)&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t529" href="#t529">529</a></span><span class="t">    <span class="nam">name</span><span class="op">=</span><span class="str">&quot;FLA48460TG2-EU (GT2)&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t530" href="#t530">530</a></span><span class="t">    <span class="nam">confidence</span><span class="op">=</span><span class="str">&quot;verified&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t531" href="#t531">531</a></span><span class="t">    <span class="nam">type_code</span><span class="op">=</span><span class="num">112</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t532" href="#t532">532</a></span><span class="t">    <span class="nam">subtype_code</span><span class="op">=</span><span class="num">7500</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
@@ -896,7 +896,7 @@
             <a class="nav" href="index.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-19 12:34 +0000
+            created at 2026-12-19 12:40 +0000
         </p>
     </div>
 </footer>
