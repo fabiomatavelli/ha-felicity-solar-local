@@ -84,6 +84,13 @@
           "standby": "En veille"
         }
       },
+      "heating_state": {
+        "name": "État de chauffage",
+        "state": {
+          "heating": "En chauffe",
+          "not_heating": "Pas de chauffe"
+        }
+      },
       "soc": { "name": "État de charge" },
       "soh": { "name": "État de santé" },
       "capacity": { "name": "Capacité" },

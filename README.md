@@ -20,7 +20,7 @@ Felicity's LUX-E and LUX-Y series (e.g. LUX-E-48100LG03, LUX-Y-48300LG01) are su
 - **Exact model and nameplate rating**: the device shows the battery's exact model, and rated capacity (Ah) and rated energy (kWh) sensors, looked up from the serial number in Felicity's product catalog.
 - **All battery data**: voltage, current, power, SOC, SOH, capacity, cycle count (only on firmware that reports it), all 16
   individual cell voltages, min/max cell voltage, temperatures, charge/discharge limits,
-  fault/warning codes.
+  heater status (on self-heating models such as the FLB48314TG1-H), fault/warning codes.
 - **Nothing hidden**: an optional diagnostic "Raw data" sensor exposes the complete device
   payload as attributes, even fields not mapped to a dedicated sensor (off by default - see
   Configuration below).
