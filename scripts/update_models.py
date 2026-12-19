@@ -10,9 +10,9 @@ model's serial number (``DevSN``) starts with. This keeps only the battery group
 Usage: python3 scripts/update_models.py [--check] [--summary FILE]
 
 ``--check`` writes nothing and exits 1 if the battery models changed. Codes Felicity drops
-from its catalog are kept (see ``keep_removed``): batteries already sold keep their serial. ``--summary`` writes a
-Markdown list of the models added and removed, for the pull request the scheduled workflow
-(``.github/workflows/update-models.yml``) opens.
+from its catalog are kept (see ``keep_removed``): batteries already sold keep their serial.
+``--summary`` writes a Markdown list of the models added and changed, for the pull request
+the scheduled workflow (``.github/workflows/update-models.yml``) opens.
 """
 
 from __future__ import annotations
@@ -131,7 +131,11 @@ def render(version: str, rows: list[Row]) -> str:
 
 
 def summarize(old: list[Row], new: list[Row]) -> str:
-    """Markdown list of the models added and removed between two catalogs."""
+    """Markdown list of the models added and changed between two catalogs.
+
+    Codes missing from ``new`` aren't listed: they're kept, so nothing is removed, and
+    listing them would repeat every retired code in every later pull request.
+    """
     old_by_code = {row[2]: row for row in old}
     new_by_code = {row[2]: row for row in new}
 
@@ -145,10 +149,6 @@ def summarize(old: list[Row], new: list[Row]) -> str:
         (
             "Changed",
             [r for c, r in new_by_code.items() if c in old_by_code and old_by_code[c] != r],
-        ),
-        (
-            "Removed upstream (kept in models.json)",
-            [r for c, r in old_by_code.items() if c not in new_by_code],
         ),
     ):
         if rows:
