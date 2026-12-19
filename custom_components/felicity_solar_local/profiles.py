@@ -479,7 +479,8 @@ FLA48171_EU_PROFILE = BatteryProfile(
 # LUX-Y-48300LG01. The field shape/scaling was cross-checked live against the vendor app
 # (including BmsCnt/cycle_count, added above) and confirmed 100% correct.
 # The FLA48280-EU (51.2 V/280 Ah, 16-cell pack) reports the same Type/SubType (issue #132);
-# its payload matched this mapping but wasn't cross-checked against the vendor app. Known
+# its payload matched this mapping but wasn't cross-checked against the vendor app. Its
+# firmware (M1 522) doesn't send BmsCnt, so cycle_count stays unavailable there. Known
 # caveat: BatsocList[0][2] (capacity) reads 300000 (300.0 Ah) against its 280 Ah nameplate.
 FLA48300_PROFILE = BatteryProfile(
     name="LUX-Y-48300LG01 / FLA48280-EU",
