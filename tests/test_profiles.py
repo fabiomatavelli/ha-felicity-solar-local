@@ -303,6 +303,8 @@ def test_fla24100_core_fields_scale_like_common_profile(
 def test_select_profile_matches_fla48300(fla48300_response: dict[str, Any]) -> None:
     assert select_profile(fla48300_response) is FLA48300_PROFILE
     assert FLA48300_PROFILE.confidence == "verified"
+    # The FLA48280-EU reports the same Type/SubType (issue #132).
+    assert FLA48300_PROFILE.name == "LUX-Y-48300LG01 / FLA48280-EU"
 
 
 def test_fla48300_uses_common_parsing(fla48300_response: dict[str, Any]) -> None:

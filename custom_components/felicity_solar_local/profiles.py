@@ -478,8 +478,11 @@ FLA48171_EU_PROFILE = BatteryProfile(
 # Reported in issue #42 as an FLA48300; the reporter later confirmed the label model is
 # LUX-Y-48300LG01. The field shape/scaling was cross-checked live against the vendor app
 # (including BmsCnt/cycle_count, added above) and confirmed 100% correct.
+# The FLA48280-EU (51.2 V/280 Ah, 16-cell pack) reports the same Type/SubType (issue #132);
+# its payload matched this mapping but wasn't cross-checked against the vendor app. Known
+# caveat: BatsocList[0][2] (capacity) reads 300000 (300.0 Ah) against its 280 Ah nameplate.
 FLA48300_PROFILE = BatteryProfile(
-    name="LUX-Y-48300LG01",
+    name="LUX-Y-48300LG01 / FLA48280-EU",
     confidence="verified",
     type_code=112,
     subtype_code=7300,
