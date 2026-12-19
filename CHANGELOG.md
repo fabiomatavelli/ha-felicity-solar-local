@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.14.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.13.0...v1.14.0) (2026-12-19)
+
+
+### Features
+
+* **sensor:** add a heating state sensor for self-heating packs ([#141](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/141)) ([767097c](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/767097c8b1c5d12d4e2d2b17be373203ada1f3f2))
+
 ## [1.13.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.12.1...v1.13.0) (2026-12-19)
 
 
