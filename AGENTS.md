@@ -54,11 +54,12 @@ Keep model entries sorted by their identifier, inserting new ones in place rathe
 - `docs/supported-models.md` is generated from `models.json` and `profiles.py`: never edit it by hand. Run `python3 scripts/render_models_doc.py` after changing either one; `tests/test_render_models_doc.py` fails while it's out of date.
 - A model is listed as verified only if it's in `VERIFIED` in `scripts/render_models_doc.py` (catalog name, with its `Type`/`SubType`). Add it only when that exact model's readings were compared with the vendor app or cloud. A matching payload, or sharing a SubType with a verified model, isn't enough.
 - `docs/verified-profiles.md` holds the notes, by hand: one `###` section per profile, titled with the profile's `name`, with the issue, what was checked, other models seen and caveats.
+- `PRODUCT_PAGES` in `scripts/render_models_doc.py` links a model to its official product page. Add an entry only if the page is for that exact model, or names it as part of the product.
 - The README table only lists the verified models, with a link to those notes. Keep the notes out of it.
 
 ### Model names
 
-Spell model names exactly as Felicity does, from the battery's label or the official product page (e.g. https://www.felicityess.com/product/lithium-ion-battery-lux-e-48100lg03/), not as the reporter typed them: issue titles and descriptions often use variants like `Lux-e 48100LG03` or `LuxY FLA48300`.
+Spell model names exactly as Felicity does, from the battery's label or the official product page (e.g. https://eu.felicitysolar.com/product/flb48314tg1-h/), not as the reporter typed them: issue titles and descriptions often use variants like `Lux-e 48100LG03` or `LuxY FLA48300`.
 
 - Keep the official casing and hyphens: `LUX-E-48100LG03`, `LUX-E-48250LG03`, `LUX-Y-48300LG01`, `FLA48171-EU`.
 - LUX-E and LUX-Y are Felicity series, not separate brands, so don't call them "branded" packs.

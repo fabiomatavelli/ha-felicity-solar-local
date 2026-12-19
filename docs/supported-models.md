@@ -14,6 +14,8 @@ Every battery model in Felicity's product catalog (version 1.1.133), grouped by 
 > [!NOTE]
 > The catalog doesn't say which models have a WiFi module. The integration needs one, so a model listed here may still have no way to connect.
 
+A linked model name opens its official product page. Most models don't have one.
+
 Is yours untested, missing, or working without being verified? See [how to report it](../README.md#-battery-model-support). What was checked for each profile is in [Verified profiles](verified-profiles.md).
 
 ## Models with a profile
@@ -25,7 +27,7 @@ Profile: [FLA24100](verified-profiles.md#fla24100)
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | FLA24100 | 100 Ah | 2.56 kWh | ✅ Verified |
-| FLA24100-EU | 100 Ah | 2.56 kWh | 🟢 Expected to work |
+| [FLA24100-EU](https://eu.felicitysolar.com/product/fla24100-eu/) | 100 Ah | 2.56 kWh | 🟢 Expected to work |
 | FLA24100PG2 | 100 Ah | 2.56 kWh | 🟢 Expected to work |
 | FLA24100WG2 | 100 Ah | 2.56 kWh | 🟢 Expected to work |
 | FLB24100WG1 | 100 Ah | 2.56 kWh | 🟢 Expected to work |
@@ -51,15 +53,15 @@ Profile: [LUX-E-48100LG03](verified-profiles.md#lux-e-48100lg03)
 |---|---|---|---|
 | AI100-B5 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
 | FLA48100 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
-| FLA48100-EU | 100 Ah | 5.12 kWh | 🟢 Expected to work |
+| [FLA48100-EU](https://eu.felicitysolar.com/product/fla48100-eu/) | 100 Ah | 5.12 kWh | 🟢 Expected to work |
 | FLA48100-SA | 100 Ah | 5.12 kWh | 🟢 Expected to work |
 | FLA48100SCG3 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
 | FLA48100SMG3 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
-| FLA48100UG1 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
+| [FLA48100UG1](https://eu.felicitysolar.com/product/fla48100ug1/) | 100 Ah | 5.12 kWh | 🟢 Expected to work |
 | FLA48100UG1-BE | 100 Ah | 5.12 kWh | 🟢 Expected to work |
-| FLA48100UG2 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
+| [FLA48100UG2](https://eu.felicitysolar.com/product/fla48100ug2/) | 100 Ah | 5.12 kWh | 🟢 Expected to work |
 | FLB48100WG1 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
-| FLB48100WG1-H | 100 Ah | 5.12 kWh | 🟢 Expected to work |
+| [FLB48100WG1-H](https://eu.felicitysolar.com/product/flb48100wg1-h/) | 100 Ah | 5.12 kWh | 🟢 Expected to work |
 | FLS48100-C | 100 Ah | 5.1 kWh | 🟢 Expected to work |
 | FLS48100-M | 100 Ah | 5.1 kWh | 🟢 Expected to work |
 | FLS48100SCG1 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
@@ -96,7 +98,7 @@ Profile: [FLA48171-EU](verified-profiles.md#fla48171-eu)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
-| FLA48171-EU | 171 Ah | 8.75 kWh | ✅ Verified |
+| [FLA48171-EU](https://eu.felicitysolar.com/product/fla48171-eu/) | 171 Ah | 8.75 kWh | ✅ Verified |
 | FLA48200 | 200 Ah | 10 kWh | 🟢 Expected to work |
 | FLW48200 | 200 Ah | 10 kWh | 🟢 Expected to work |
 | LPBA48200WG1 | 200 Ah | 10.24 kWh | 🟢 Expected to work |
@@ -107,16 +109,16 @@ Profile: [LUX-E-48250LG03](verified-profiles.md#lux-e-48250lg03)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
-| FLA48200-P | 205 Ah | 10.5 kWh | ✅ Verified |
+| [FLA48200-P](https://eu.felicitysolar.com/product/fla48200-p/) | 205 Ah | 10.5 kWh | ✅ Verified |
 | FLA48230 | 230 Ah | 11.7 kWh | 🟢 Expected to work |
-| FLA48230-EU | 230 Ah | 11.7 kWh | 🟢 Expected to work |
+| [FLA48230-EU](https://eu.felicitysolar.com/product/fla48230-eu/) | 230 Ah | 11.7 kWh | 🟢 Expected to work |
 | FLA48230WG2-EU | 230 Ah | 11.04 kWh | 🟢 Expected to work |
 | FLA48250 | 250 Ah | 12.5 kWh | 🟢 Expected to work |
 | FLA48250-EU | 250 Ah | 12.5 kWh | 🟢 Expected to work |
 | FLA48250WG2-P | 250 Ah | 12.5 kWh | 🟢 Expected to work |
 | FLB48230WG1 | 230 Ah | 11.7 kWh | 🟢 Expected to work |
 | FLB48230WG1-AU | 230 Ah | 11.7 kWh | 🟢 Expected to work |
-| FLB48230WG1-H | 230 Ah | 11.7 kWh | 🟢 Expected to work |
+| [FLB48230WG1-H](https://eu.felicitysolar.com/product/flb48230wg1-h/) | 230 Ah | 11.7 kWh | 🟢 Expected to work |
 | FLB48250WG1 | 250 Ah | 12.5 kWh | 🟢 Expected to work |
 | FLW48250 | 205 Ah | 12.8 kWh | 🟢 Expected to work |
 | LPBA48250WG1 | 250 Ah | 12.8 kWh | 🟢 Expected to work |
@@ -135,8 +137,8 @@ Profile: [LUX-Y-48300LG01](verified-profiles.md#lux-y-48300lg01)
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | FLA48280 | 280 Ah | 14.3 kWh | 🟢 Expected to work |
-| FLA48280-EU | 280 Ah | 14.3 kWh | 🟢 Expected to work |
-| FLA48280TG2-EU | 280 Ah | 14.3 kWh | 🟢 Expected to work |
+| [FLA48280-EU](https://eu.felicitysolar.com/product/fla48280-eu/) | 280 Ah | 14.3 kWh | 🟢 Expected to work |
+| [FLA48280TG2-EU](https://eu.felicitysolar.com/product/fla48280tg2-eu/) | 280 Ah | 14.3 kWh | 🟢 Expected to work |
 | FLA48300 | 300 Ah | 15 kWh | ✅ Verified |
 | FLA48300-EU | 300 Ah | 15 kWh | 🟢 Expected to work |
 | FLA48300-TS | 300 Ah | 15 kWh | 🟢 Expected to work |
@@ -144,7 +146,7 @@ Profile: [LUX-Y-48300LG01](verified-profiles.md#lux-y-48300lg01)
 | FLB48279TG1-AU | 279 Ah | 13.98 kWh | 🟢 Expected to work |
 | FLB48280TG1 | 280 Ah | 14.3 kWh | 🟢 Expected to work |
 | FLB48280TG1-AU | 280 Ah | 14.3 kWh | 🟢 Expected to work |
-| FLB48280TG1-H | 280 Ah | 14.3 kWh | 🟢 Expected to work |
+| [FLB48280TG1-H](https://eu.felicitysolar.com/product/flb48280tg1-h/) | 280 Ah | 14.3 kWh | 🟢 Expected to work |
 | FLS48100R5G2 | 100 Ah | 15 kWh | 🟢 Expected to work |
 | FLW48300 | 300 Ah | 15 kWh | 🟢 Expected to work |
 | LPBA48300TG1 | 300 Ah | 15.36 kWh | 🟢 Expected to work |
@@ -159,12 +161,12 @@ Profile: [FLB48314TG1-H](verified-profiles.md#flb48314tg1-h)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
-| FLA48314-EU | 314 Ah | 16 kWh | 🟢 Expected to work |
+| [FLA48314-EU](https://eu.felicitysolar.com/product/fla48314-eu/) | 314 Ah | 16 kWh | 🟢 Expected to work |
 | FLA48314-PLUS | 314 Ah | 16 kWh | 🟢 Expected to work |
 | FLA48314TG2-TS | 314 Ah | 16 kWh | 🟢 Expected to work |
 | FLA48350TG2 | 350 Ah | 17.5 kWh | 🟢 Expected to work |
 | FLB48314TG1 | 314 Ah | 16 kWh | 🟢 Expected to work |
-| FLB48314TG1-H | 314 Ah | 16 kWh | ✅ Verified |
+| [FLB48314TG1-H](https://eu.felicitysolar.com/product/flb48314tg1-h/) | 314 Ah | 16 kWh | ✅ Verified |
 | FLB48314TG1-US | 314 Ah | 16 kWh | 🟢 Expected to work |
 | HLA48314 | 314 Ah | 16 kWh | 🟢 Expected to work |
 | PLLV17500 | 350 Ah | 17.5 kWh | 🟢 Expected to work |
@@ -177,8 +179,8 @@ Profile: [FLA48460TG2-EU (GT2)](verified-profiles.md#fla48460tg2-eu-gt2)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
-| FLA48460-EU | 460 Ah | 23.5 kWh | 🟢 Expected to work |
-| FLA48460TG2-EU | 460 Ah | 23.5 kWh | ✅ Verified |
+| [FLA48460-EU](https://eu.felicitysolar.com/product/fla48460-eu/) | 460 Ah | 23.5 kWh | 🟢 Expected to work |
+| [FLA48460TG2-EU](https://eu.felicitysolar.com/product/fla48460tg2-eu/) | 460 Ah | 23.5 kWh | ✅ Verified |
 | FLA48500 | 500 Ah | 25 kWh | 🟢 Expected to work |
 | FLA48500TG2 | 500 Ah | 25 kWh | 🟢 Expected to work |
 | HLA48500 | 500 Ah | 25 kWh | 🟢 Expected to work |
@@ -191,7 +193,7 @@ Profile: [LUX-X-96050HG01](verified-profiles.md#lux-x-96050hg01)
 |---|---|---|---|
 | FHU48100 | 100 Ah | 2.56 kWh | 🟢 Expected to work |
 | FHU48100-M | 100 Ah | 2.56 kWh | 🟢 Expected to work |
-| LUX-X-96050HCG01 | 50 Ah | 2.56 kWh | ✅ Verified |
+| [LUX-X-96050HCG01](https://eu.felicitysolar.com/product/lux-x-96050hg01/) | 50 Ah | 2.56 kWh | ✅ Verified |
 
 ### Type 119 / SubType 201
 
@@ -220,7 +222,7 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | EC5000 | 100 Ah | 5 kWh | ⚪ Untested |
-| LPBA48100-OL | 100 Ah | 5.12 kWh | ⚪ Untested |
+| [LPBA48100-OL](https://eu.felicitysolar.com/product/lpba48100-ol/) | 100 Ah | 5.12 kWh | ⚪ Untested |
 
 ### Type 112 / SubType 1404
 
@@ -455,7 +457,7 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
-| FLA12280-EU | 280 Ah | 3.6 kWh | ⚪ Untested |
+| [FLA12280-EU](https://eu.felicitysolar.com/product/fla12280-eu/) | 280 Ah | 3.6 kWh | ⚪ Untested |
 | FLA12280PG2 | 280 Ah | 3.58 kWh | ⚪ Untested |
 | FLA12300 | 300 Ah | 3.75 kWh | ⚪ Untested |
 | FLA12300PG2 | 300 Ah | 3.75 kWh | ⚪ Untested |
@@ -511,7 +513,7 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
-| FLA24230-EU | 230 Ah | 5.85 kWh | ⚪ Untested |
+| [FLA24230-EU](https://eu.felicitysolar.com/product/fla24230-eu/) | 230 Ah | 5.85 kWh | ⚪ Untested |
 | FLA24250 | 250 Ah | 6.4 kWh | ⚪ Untested |
 | FLA24250WG2 | 250 Ah | 6.4 kWh | ⚪ Untested |
 | FLA24250WG2-P | 250 Ah | 6.4 kWh | ⚪ Untested |
@@ -591,8 +593,8 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
-| FLA48206WG1-EU | 206 Ah | 10.5 kWh | ⚪ Untested |
-| FLB48206WG1-H | 206 Ah | 10.5 kWh | ⚪ Untested |
+| [FLA48206WG1-EU](https://eu.felicitysolar.com/product/fla48206wg1-eu/) | 206 Ah | 10.5 kWh | ⚪ Untested |
+| [FLB48206WG1-H](https://eu.felicitysolar.com/product/flb48206wg1-h/) | 206 Ah | 10.5 kWh | ⚪ Untested |
 | LPBA48206WG1 | 206 Ah | 10.5 kWh | ⚪ Untested |
 | UE-51.2LI206WM | 206 Ah | 9.88 kWh | ⚪ Untested |
 
@@ -621,7 +623,7 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | FLA48392TG2-AF | 392 Ah | 20 kWh | ⚪ Untested |
-| FLA48392TG2-EU | 392 Ah | 20 kWh | ⚪ Untested |
+| [FLA48392TG2-EU](https://eu.felicitysolar.com/product/fla48392tg2-eu/) | 392 Ah | 20 kWh | ⚪ Untested |
 | FLA48400TG2 | 400 Ah | 20 kWh | ⚪ Untested |
 | UE-51.2LI392WM | 392 Ah | 18.82 kWh | ⚪ Untested |
 
@@ -649,7 +651,7 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | FLA48628TG2 | 628 Ah | 32 kWh | ⚪ Untested |
-| FLA48628TG2-EU | 628 Ah | 32 kWh | ⚪ Untested |
+| [FLA48628TG2-EU](https://eu.felicitysolar.com/product/fla48628tg2-eu/) | 628 Ah | 32 kWh | ⚪ Untested |
 
 ### Type 112 / SubType 7654
 
@@ -705,7 +707,7 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | FLH96050SCG1-BE | 50 Ah | 2.56 kWh | ⚪ Untested |
-| FLH96050SMG1 | 50 Ah | 2.56 kWh | ⚪ Untested |
+| [FLH96050SMG1](https://eu.felicitysolar.com/product/flh96050sg1/) | 50 Ah | 2.56 kWh | ⚪ Untested |
 | FLH96050SMG1-BE | 50 Ah | 2.56 kWh | ⚪ Untested |
 
 ### Type 119 / SubType 106
