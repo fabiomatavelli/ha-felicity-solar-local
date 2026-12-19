@@ -9,9 +9,10 @@ model's serial number (``DevSN``) starts with. This keeps only the battery group
 
 Usage: python3 scripts/update_models.py [--check] [--summary FILE]
 
-``--check`` writes nothing and exits 1 if the battery models changed. ``--summary`` writes a
-Markdown list of the models added and removed, for the pull request the scheduled workflow
-(``.github/workflows/update-models.yml``) opens.
+``--check`` writes nothing and exits 1 if the battery models changed. Codes Felicity drops
+from its catalog are kept (see ``keep_removed``): batteries already sold keep their serial.
+``--summary`` writes a Markdown list of the models added and changed, for the pull request
+the scheduled workflow (``.github/workflows/update-models.yml``) opens.
 """
 
 from __future__ import annotations
@@ -112,6 +113,17 @@ def extract_models(catalog: dict[str, Any]) -> list[Row]:
     return sorted(rows.values())
 
 
+def keep_removed(current: list[Row], upstream: list[Row]) -> list[Row]:
+    """Upstream's rows plus any current row whose code upstream no longer lists.
+
+    Felicity sometimes replaces a model's product code (FLA48500: 0726048500 became
+    0796048500), but batteries already sold keep their serial. Dropping the old code would
+    rename those batteries and remove their rated sensors, history included.
+    """
+    codes = {row[2] for row in upstream}
+    return sorted(upstream + [row for row in current if row[2] not in codes])
+
+
 def render(version: str, rows: list[Row]) -> str:
     """The models.json text: one row per line, so catalog updates diff cleanly."""
     lines = ",\n".join(f"    {json.dumps(list(row), ensure_ascii=False)}" for row in rows)
@@ -119,7 +131,11 @@ def render(version: str, rows: list[Row]) -> str:
 
 
 def summarize(old: list[Row], new: list[Row]) -> str:
-    """Markdown list of the models added and removed between two catalogs."""
+    """Markdown list of the models added and changed between two catalogs.
+
+    Codes missing from ``new`` aren't listed: they're kept, so nothing is removed, and
+    listing them would repeat every retired code in every later pull request.
+    """
     old_by_code = {row[2]: row for row in old}
     new_by_code = {row[2]: row for row in new}
 
@@ -134,7 +150,6 @@ def summarize(old: list[Row], new: list[Row]) -> str:
             "Changed",
             [r for c, r in new_by_code.items() if c in old_by_code and old_by_code[c] != r],
         ),
-        ("Removed", [r for c, r in old_by_code.items() if c not in new_by_code]),
     ):
         if rows:
             sections.append(f"### {title}\n\n" + "\n".join(line(r) for r in rows))
@@ -159,9 +174,10 @@ def main(argv: list[str] | None = None) -> int:
     if not rows:
         raise RuntimeError("The product package has no battery models; refusing to write it")
     current = _read_rows(args.output)
-
     if args.summary is not None:
         args.summary.write_text(summarize(current, rows), encoding="utf-8")
+    rows = keep_removed(current, rows)
+
     # The catalog's version also moves when only other devices (inverters...) change; that
     # alone isn't worth an update, so the stored version is the last one batteries changed in.
     if rows == current:

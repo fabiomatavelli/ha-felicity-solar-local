@@ -54,3 +54,10 @@ def test_catalog_file_is_well_formed() -> None:
     assert len(codes) == len(set(codes))
     assert {row[0] for row in catalog["models"]} <= {112, 119}
     assert all(row[4] > 0 for row in catalog["models"])
+
+
+def test_retired_product_code_still_matches() -> None:
+    # Felicity's catalog replaced the FLA48500's 0726048500 with 0796048500; batteries
+    # sold under the old code keep their serial, so models.json keeps both.
+    assert lookup_model(_raw("072604850012345678", subtype_code=7500)).model == "FLA48500"
+    assert lookup_model(_raw("079604850012345678", subtype_code=7500)).model == "FLA48500"

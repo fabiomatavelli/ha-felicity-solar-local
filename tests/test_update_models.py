@@ -136,7 +136,7 @@ def test_version_only_bump_leaves_the_file_alone(
     assert output.read_text() == stale
 
 
-def test_summary_lists_added_changed_and_removed(
+def test_summary_lists_added_and_changed(
     script: ModuleType, offline: list[Any], tmp_path: Path
 ) -> None:
     output = tmp_path / "models.json"
@@ -157,7 +157,10 @@ def test_summary_lists_added_changed_and_removed(
     assert "### Added" in text
     assert "`0745048280` FLA48280-EU (Type 112 / SubType 7300, 280 Ah, 14.3 kWh)" in text
     assert "### Changed\n\n- `0726048300` FLA48300 (Type 112 / SubType 7300, 300 Ah)" in text
-    assert "### Removed\n\n- `0757048314` FLB48314TG1-H" in text
+    assert "Removed" not in text
+    # Batteries already sold keep their serial, so a code Felicity drops stays.
+    codes = [row[2] for row in json.loads(output.read_text())["models"]]
+    assert "0757048314" in codes
 
 
 def test_bad_reply_raises(script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -165,3 +168,16 @@ def test_bad_reply_raises(script: ModuleType, monkeypatch: pytest.MonkeyPatch) -
 
     with pytest.raises(RuntimeError, match="Unexpected product package reply"):
         script.fetch_catalog()
+
+
+def test_removal_alone_changes_nothing(
+    script: ModuleType, offline: list[Any], tmp_path: Path
+) -> None:
+    output = tmp_path / "models.json"
+    retired = (112, 7500, "0726048500", "FLA48500", 500, None)
+    before = script.render("1.1.1", sorted([*script.extract_models(CATALOG), retired]))
+    output.write_text(before)
+
+    assert script.main(["--output", str(output), "--check"]) == 0
+    assert script.main(["--output", str(output)]) == 0
+    assert output.read_text() == before
