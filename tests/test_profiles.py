@@ -343,6 +343,8 @@ def test_fla48300_uses_common_parsing(fla48300_response: dict[str, Any]) -> None
 def test_select_profile_matches_fla48460tg2(fla48460tg2_response: dict[str, Any]) -> None:
     assert select_profile(fla48460tg2_response) is FLA48460TG2_PROFILE
     assert FLA48460TG2_PROFILE.confidence == "verified"
+    # Felicity's name for it, as in its catalog and on felicitysolar.com.
+    assert FLA48460TG2_PROFILE.name == "FLA48460TG2-EU (GT2)"
 
 
 def test_fla48460tg2_temperatures_come_from_btemlist_not_btemp(
