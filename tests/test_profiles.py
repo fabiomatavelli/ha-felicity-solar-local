@@ -23,6 +23,7 @@ from custom_components.felicity_solar_local.profiles import (
     PROFILES,
     firmware_version,
     is_inverter_payload,
+    parse_common,
     select_profile,
 )
 
@@ -911,3 +912,19 @@ def test_hv_stack_skips_catalog_model(lux_y_48100hg01_response: dict[str, Any]) 
 
     assert data["model"] is None
     assert data["rated_capacity"] is None
+
+
+def test_heating_state_decodes_bstate_bit_14_on_self_heating_packs(
+    sample_response: dict[str, Any],
+) -> None:
+    # FLB48314TG1-H (product code 0757...): Bstate 9152 has bit 14 clear.
+    assert parse_common(sample_response)["heating_state"] == "not_heating"
+    heating = {**sample_response, "Bstate": sample_response["Bstate"] | 1 << 14}
+    assert parse_common(heating)["heating_state"] == "heating"
+    assert parse_common({**sample_response, "Bstate": 65535})["heating_state"] is None
+
+
+def test_heating_state_absent_on_packs_without_a_heater(
+    fla24100_response: dict[str, Any],
+) -> None:
+    assert parse_common(fla24100_response)["heating_state"] is None

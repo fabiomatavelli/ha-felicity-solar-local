@@ -84,6 +84,13 @@
           "standby": "Standby"
         }
       },
+      "heating_state": {
+        "name": "Heizzustand",
+        "state": {
+          "heating": "Heizt",
+          "not_heating": "Heizt nicht"
+        }
+      },
       "soc": { "name": "Ladezustand" },
       "soh": { "name": "Gesundheitszustand" },
       "capacity": { "name": "Kapazität" },

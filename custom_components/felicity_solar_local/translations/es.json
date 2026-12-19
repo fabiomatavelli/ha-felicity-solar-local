@@ -84,6 +84,13 @@
           "standby": "En espera"
         }
       },
+      "heating_state": {
+        "name": "Estado de calefacción",
+        "state": {
+          "heating": "Calentando",
+          "not_heating": "Sin calentar"
+        }
+      },
       "soc": { "name": "Estado de carga" },
       "soh": { "name": "Estado de salud" },
       "capacity": { "name": "Capacidad" },

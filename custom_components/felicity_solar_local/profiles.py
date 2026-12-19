@@ -78,12 +78,13 @@ def _raw(data: dict[str, Any], key: str) -> Any:
 
 # Sensors backed by a field only some firmware versions send (see parse_common()), by a
 # module slot only some HV stack sizes fill (see parse_lux_y_48100hg01()), or by a catalog
-# match on the serial number (see models.py). sensor.py only creates these when the first
+# match on the serial number (see models.py, and _heating_state()). sensor.py only creates these when the first
 # reading actually carries a value, rather than leaving an entity stuck at "unknown" forever
 # on a battery that never reports it. Module 1 always exists.
 FIRMWARE_DEPENDENT_SENSORS = frozenset(
     {
         "cycle_count",
+        "heating_state",
         "rated_capacity",
         "rated_energy",
         *(f"hv_module_{i}_voltage" for i in range(2, 17)),
@@ -91,10 +92,13 @@ FIRMWARE_DEPENDENT_SENSORS = frozenset(
 )
 
 
-# Bstate bitmask flags. Bit 14 (heating) is a separate flag and intentionally not
-# decoded here.
+# Bstate bitmask flags.
 _BSTATE_DISCHARGING_BIT = 1 << 12
 _BSTATE_CHARGING_BIT = 1 << 13
+_BSTATE_HEATING_BIT = 1 << 14
+# Product codes (DevSN prefixes) of the self-heating packs, e.g. the FLB48314TG1-H: the
+# Fsolar app only shows the heating status for these, so other packs get no heating sensor.
+_HEATED_PRODUCT_CODES = ("0756", "0757")
 
 
 def _charging_state(bstate: Any) -> str | None:
@@ -110,6 +114,23 @@ def _charging_state(bstate: Any) -> str | None:
     if bstate & _BSTATE_DISCHARGING_BIT:
         return "discharging"
     return "standby"
+
+
+def _heating_state(raw: dict[str, Any], bstate: Any) -> str | None:
+    """Decode the pack heater from Bstate bit 14, as the Fsolar app does.
+
+    Only for Type 112 packs whose product code is a self-heating model; None otherwise, or
+    if Bstate itself is missing/sentinel. Type 119 stacks report heating elsewhere.
+    """
+    serial = raw.get("DevSN")
+    if (
+        raw.get("Type") != 112
+        or not isinstance(serial, str)
+        or not serial.startswith(_HEATED_PRODUCT_CODES)
+        or not isinstance(bstate, int)
+    ):
+        return None
+    return "heating" if bstate & _BSTATE_HEATING_BIT else "not_heating"
 
 
 def _device_timestamp(raw: dict[str, Any]) -> datetime | None:
@@ -206,6 +227,7 @@ def parse_common(raw: dict[str, Any]) -> dict[str, Any]:
         if voltage is not None and current is not None
         else None,
         "charging_state": _charging_state(bstate),
+        "heating_state": _heating_state(raw, bstate),
         "soc": _scaled(raw, "BatsocList", 0, 0, 100),
         "soh": _scaled(raw, "BatsocList", 0, 1, 10),
         "capacity": _scaled(raw, "BatsocList", 0, 2, 1000),
@@ -283,6 +305,12 @@ _COMMON_SENSORS: tuple[SensorEntityDescription, ...] = (
         translation_key="charging_state",
         device_class=SensorDeviceClass.ENUM,
         options=["charging", "discharging", "standby"],
+    ),
+    SensorEntityDescription(
+        key="heating_state",
+        translation_key="heating_state",
+        device_class=SensorDeviceClass.ENUM,
+        options=["heating", "not_heating"],
     ),
     SensorEntityDescription(
         key="soc",
