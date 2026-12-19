@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.13.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.12.1...v1.13.0) (2026-12-19)
+
+
+### Features
+
+* **profiles:** identify the exact model, rated capacity and energy from Felicity's product catalog ([#132](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/132)) ([#134](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/134)) ([2e9a6dd](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/2e9a6ddbe1d3dc7a819ba6410594ac6bc0173532))
+
+
+### Bug Fixes
+
+* **models:** keep product codes Felicity drops from its catalog ([#137](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/137)) ([478b31d](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/478b31d5c6bd5575483d1922e672670572c4e9e7))
+* **profiles:** name the SubType 7500 profile FLA48460TG2-EU ([#138](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/138)) ([8f7acd0](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/8f7acd04a0f89691e41dd81010cb59ff8c9e9a15))
+
 ## [1.12.1](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.12.0...v1.12.1) (2026-12-15)
 
 
