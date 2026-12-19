@@ -400,7 +400,7 @@ def test_fla48460tg2_core_fields_scale_like_common_profile(
     assert data["soc"] == 75.0
     assert data["soh"] == 100.0
     # Known caveat: doesn't match the 460 Ah nameplate rating - see the FLA48460TG2_PROFILE
-    # comment and the README notes for this model. Left unmodified since the field's
+    # comment and the docs/verified-profiles.md notes for this model. Left unmodified since the field's
     # actual meaning on this model hasn't been identified.
     assert data["capacity"] == 500.0
     assert data["max_cell_voltage"] == 3.343
