@@ -61,6 +61,10 @@ def test_checked_models_are_in_the_catalog_and_have_a_profile(
     assert {(p.type_code, p.subtype_code) for p in PROFILES if p.confidence == "verified"} <= codes
 
 
+def test_product_pages_are_for_catalog_models(script: ModuleType, catalog: dict[str, Any]) -> None:
+    assert set(script.PRODUCT_PAGES) <= {row[3] for row in catalog["models"]}
+
+
 def test_every_profile_has_its_notes(
     script: ModuleType, profiles: dict[tuple[int, int], str]
 ) -> None:
@@ -81,7 +85,8 @@ def test_product_codes_of_one_model_share_a_row(script: ModuleType) -> None:
     }
     text = script.render(catalog, {(112, 7353): "FLB48314TG1-H"})
 
-    assert "| FLB48314TG1-H | 314 Ah | 16 kWh | ✅ Verified |" in text
+    page = "https://eu.felicitysolar.com/product/flb48314tg1-h/"
+    assert f"| [FLB48314TG1-H]({page}) | 314 Ah | 16 kWh | ✅ Verified |" in text
     assert "| Twin | 100 / 300 Ah | 5.12 kWh | 🟢 Expected to work |" in text
     assert "| Other | 50 Ah | — | ⚪ Untested |" in text
     assert text.count("| Twin |") == 1

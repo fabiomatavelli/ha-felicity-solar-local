@@ -8,8 +8,6 @@ A Home Assistant custom integration that reads Felicity Solar battery data **dir
 your local network** - no cloud account, no internet dependency. It talks to the battery's
 onboard WiFi module using its local TCP/JSON protocol.
 
-Felicity's LUX-E and LUX-Y series (e.g. LUX-E-48100LG03, LUX-Y-48300LG01) are supported too (see [Battery model support](#-battery-model-support)).
-
 > Looking for the cloud-based integration instead (Shine/FSolar account, inverters + batteries)?
 > See [`felicity_solar_hacs`](https://github.com/matheustavarestrindade/felicity_solar_hacs).
 
