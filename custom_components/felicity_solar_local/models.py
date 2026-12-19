@@ -8,7 +8,8 @@ model's ``DevSN`` starts with its product code (9 or 10 digits), unique within t
 
 ``models.json`` is Felicity's own product catalog, trimmed to the battery groups (``Type``
 112 and 119) and the fields used here. ``scripts/update_models.py`` regenerates it from
-Felicity's public API, and a scheduled workflow opens a pull request when it changes.
+Felicity's public API, and a scheduled workflow opens a pull request when it changes. Codes
+Felicity drops from its catalog are kept: batteries already sold keep their serial.
 
 On ``Type`` 119 (high-voltage stacks) the product code names the control module, not the
 stack (issues #108 and #122), so ``profiles.parse_common`` only uses the match on ``Type``
