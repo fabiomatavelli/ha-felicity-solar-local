@@ -59,7 +59,7 @@ Keep model entries sorted by their identifier, inserting new ones in place rathe
 
 ### Model names
 
-Spell model names exactly as Felicity does, from the battery's label or the official product page (e.g. https://www.felicityess.com/product/lithium-ion-battery-lux-e-48100lg03/), not as the reporter typed them: issue titles and descriptions often use variants like `Lux-e 48100LG03` or `LuxY FLA48300`.
+Spell model names exactly as Felicity does, from the battery's label or the official product page (e.g. https://eu.felicitysolar.com/product/flb48314tg1-h/), not as the reporter typed them: issue titles and descriptions often use variants like `Lux-e 48100LG03` or `LuxY FLA48300`.
 
 - Keep the official casing and hyphens: `LUX-E-48100LG03`, `LUX-E-48250LG03`, `LUX-Y-48300LG01`, `FLA48171-EU`.
 - LUX-E and LUX-Y are Felicity series, not separate brands, so don't call them "branded" packs.

@@ -89,7 +89,7 @@ Every battery model in Felicity's product catalog (version {version}), grouped b
 > [!NOTE]
 > The catalog doesn't say which models have a WiFi module. The integration needs one, so a model listed here may still have no way to connect.
 
-A linked model name opens its official product page, with photos and the datasheet. Most models don't have one.
+A linked model name opens its official product page. Most models don't have one.
 
 Is yours untested, missing, or working without being verified? See [how to report it](../README.md#-battery-model-support). What was checked for each profile is in [Verified profiles](verified-profiles.md).
 """
