@@ -207,10 +207,12 @@ def parse_common(raw: dict[str, Any]) -> dict[str, Any]:
     ``rated_energy`` come from Felicity's catalog instead, by the serial's product code
     (see models.py), and so does ``model``, the exact model name.
 
-    ``BmsCnt`` (charge cycle count) is only present on newer firmware - see issue #42,
-    where it was confirmed against the vendor app on a battery running the latest
-    firmware. Older firmware simply omits the key (issue #58), so ``cycle_count`` parses
-    as None there rather than wrong - and see ``FIRMWARE_DEPENDENT_SENSORS``.
+    ``BmsCnt`` (charge cycle count) depends on the battery's WiFi module firmware, not the
+    BMS's: the same FLB48314TG1-H pair (BMS M1 203, M2 8) left it out on WiFi 2.10 and sends
+    it since Felicity updated the module to 2.19 (2026-12-14), and a pack on WiFi 2.15
+    (M1 524, issue #58) left it out too. It was confirmed against the vendor app in issue
+    #42. Without it, ``cycle_count`` parses as None rather than wrong - and see
+    ``FIRMWARE_DEPENDENT_SENSORS``.
     """
     voltage = _scaled(raw, "BattList", 0, 0, 1000)
     current = _scaled(raw, "BattList", 1, 0, 10)
@@ -512,7 +514,8 @@ FLA24100_PROFILE = BatteryProfile(
 # Reported in issue #103: a 24 V/460 Ah, 8-cell pack. BTemp[1] reported [256, 258] (a bogus
 # 25.8 °C max) while the vendor app showed 33 °C, matching BtemList. Voltage, current, SOC,
 # limits, cell voltages and the BtemList temperature mapping were cross-checked against the
-# vendor app. Its firmware (M1 522) doesn't send BmsCnt, so cycle_count stays unavailable.
+# vendor app. Its report had no BmsCnt (cycle_count), which depends on the WiFi module's
+# firmware (see parse_common()).
 # Known caveat (same as the FLA48460TG2-EU): BatsocList[0][2] (capacity) reads 500000
 # (500.0 Ah), the BMS-reported capacity, while the vendor app and nameplate say 460 Ah.
 FLA24460_EU_PROFILE = BatteryProfile(
@@ -539,7 +542,7 @@ FLA48171_EU_PROFILE = BatteryProfile(
 # LUX-Y-48300LG01. The field shape/scaling was cross-checked live against the vendor app
 # (including BmsCnt/cycle_count, added above) and confirmed 100% correct. Also seen: the
 # FLA48280-EU (issue #132, 51.2 V/280 Ah), whose payload matched this mapping but wasn't
-# cross-checked against the vendor app; its firmware (M1 522) doesn't send BmsCnt.
+# cross-checked against the vendor app; its WiFi module (2.10) didn't send BmsCnt.
 FLA48300_PROFILE = BatteryProfile(
     name="LUX-Y-48300LG01",
     confidence="verified",
@@ -585,8 +588,9 @@ LUX_E_48100LG03_PROFILE = BatteryProfile(
 # Reported in issue #73 (Felicity LUX-E series): a 48 V/250 Ah, 16-cell pack. BTemp[1] reported
 # [256, 256] (a bogus 25.6 °C max) while the vendor app showed 20 °C on all four probes,
 # matching BtemList. Voltage, current, SOC, capacity, limits, cell voltages, charging state
-# and the BtemList temperature mapping were cross-checked against the vendor app. Its
-# firmware (M1 519) doesn't send BmsCnt, so cycle_count stays unavailable. Also seen: the
+# and the BtemList temperature mapping were cross-checked against the vendor app. Its report
+# had no BmsCnt (cycle_count), which depends on the WiFi module's firmware (see
+# parse_common()). Also seen: the
 # FLA48200-P (issue #129, 51.2 V/205 Ah), whose owner confirmed the readings against the
 # vendor app.
 LUX_E_48250LG03_PROFILE = BatteryProfile(

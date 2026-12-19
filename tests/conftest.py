@@ -44,8 +44,29 @@ def mock_basic_info(request: pytest.FixtureRequest, basic_info_response: dict[st
 
 @pytest.fixture
 def sample_response() -> dict[str, Any]:
-    """Raw device JSON captured live from a Felicity Solar FLB48314TG1-H."""
+    """Raw device JSON captured live from a Felicity Solar FLB48314TG1-H.
+
+    Captured on WiFi module firmware 2.10, which doesn't send BmsCnt (cycle count).
+    """
     path = Path(__file__).parent / "fixtures" / "sample_response.json"
+    return json.loads(path.read_text())
+
+
+@pytest.fixture
+def flb48314tg1_h_wifi_2_19_response() -> dict[str, Any]:
+    """The same FLB48314TG1-H after Felicity updated its WiFi module to firmware 2.19.
+
+    The BMS firmware didn't change (M1 203, M2 8), but the payload gained BmsCnt, mosTem
+    and workM: whether the cycle count shows up depends on the WiFi module's firmware.
+    """
+    path = Path(__file__).parent / "fixtures" / "flb48314tg1_h_wifi_2_19_response.json"
+    return json.loads(path.read_text())
+
+
+@pytest.fixture
+def basic_info_wifi_2_19_response() -> dict[str, Any]:
+    """Basic-info reply from the same battery on WiFi module firmware 2.19."""
+    path = Path(__file__).parent / "fixtures" / "basic_info_wifi_2_19_response.json"
     return json.loads(path.read_text())
 
 
