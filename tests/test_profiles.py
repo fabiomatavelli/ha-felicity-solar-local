@@ -441,7 +441,6 @@ def test_cell_numbers_point_at_matching_cell_sensor(
 def test_select_profile_matches_lux_e_48100lg03(lux_e_48100lg03_response: dict[str, Any]) -> None:
     assert select_profile(lux_e_48100lg03_response) is LUX_E_48100LG03_PROFILE
     assert LUX_E_48100LG03_PROFILE.confidence == "verified"
-    assert LUX_E_48100LG03_PROFILE.name == "LUX-E-48100LG03 / FLB48100WG1-H"
 
 
 def test_lux_e_48100lg03_temperatures_come_from_btemlist_not_btemp(
@@ -486,7 +485,6 @@ def test_lux_e_48100lg03_core_fields_scale_like_common_profile(
 def test_select_profile_matches_lux_e_48250lg03(lux_e_48250lg03_response: dict[str, Any]) -> None:
     assert select_profile(lux_e_48250lg03_response) is LUX_E_48250LG03_PROFILE
     assert LUX_E_48250LG03_PROFILE.confidence == "verified"
-    assert LUX_E_48250LG03_PROFILE.name == "LUX-E-48250LG03 / FLA48200-P"
 
 
 def test_lux_e_48250lg03_temperatures_come_from_btemlist_not_btemp(
@@ -876,3 +874,38 @@ def test_hv_module_count_falls_back_to_five(
     assert data["hv_module_6_voltage"] is None
     assert data["max_cell_module"] is None
     assert data["min_cell_module"] == 5
+
+
+def test_parse_common_adds_catalog_model_and_rating(sample_response: dict[str, Any]) -> None:
+    data = select_profile(sample_response).parse(sample_response)
+
+    assert data["model"] == "FLB48314TG1-H"
+    assert data["rated_capacity"] == 314
+    assert data["rated_energy"] == 16.0
+    # The BMS keeps reporting its SubType's capacity class.
+    assert data["capacity"] == 350.0
+
+
+def test_parse_common_names_the_model_within_a_shared_subtype(
+    fla48300_response: dict[str, Any],
+) -> None:
+    data = FLA48300_PROFILE.parse(fla48300_response)
+    assert (data["model"], data["rated_capacity"]) == ("FLA48300", 300)
+
+    fla48280_eu = {**fla48300_response, "DevSN": "074504828000000000"}
+    data = FLA48300_PROFILE.parse(fla48280_eu)
+    assert (data["model"], data["rated_capacity"], data["rated_energy"]) == (
+        "FLA48280-EU",
+        280,
+        14.3,
+    )
+    assert data["capacity"] == 300.0
+
+
+def test_hv_stack_skips_catalog_model(lux_y_48100hg01_response: dict[str, Any]) -> None:
+    # 1402048100 is the FLH48100UCG1 control module's code, not the stack's model.
+    raw = {**lux_y_48100hg01_response, "DevSN": "140204810000000000"}
+    data = select_profile(raw).parse(raw)
+
+    assert data["model"] is None
+    assert data["rated_capacity"] is None

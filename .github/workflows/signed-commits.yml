@@ -1,9 +1,10 @@
 name: Signed Commits
 
 on:
-  # pull_request_target so the token can comment on PRs from forks. Safe because nothing
-  # from the PR is checked out or run: only its commit metadata is read through the API.
-  pull_request_target:
+  # Not pull_request_target: GitHub blocks it on public repositories by default. On a PR from
+  # a fork the token is read-only, so the warning goes to the job summary instead of a
+  # comment; the ruleset's required signatures block the merge either way.
+  pull_request:
     types: [opened, synchronize, reopened]
 
 # Two quick pushes must not both find no comment and both post one.
@@ -57,9 +58,15 @@ jobs:
               ].join('\n');
             }
 
-            if (existing) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
-            } else {
-              await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+            try {
+              if (existing) {
+                await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+              } else {
+                await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+              }
+            } catch (error) {
+              // PRs from forks only get a read-only token.
+              if (error.status !== 403) throw error;
+              await core.summary.addRaw(body.replace(marker, '')).write();
             }
             if (unsigned.length > 0) core.setFailed(`${unsigned.length} unsigned commit(s)`);

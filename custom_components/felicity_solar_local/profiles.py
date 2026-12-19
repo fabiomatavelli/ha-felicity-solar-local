@@ -9,7 +9,9 @@ README's "Battery model support" table.
 
 Profiles are looked up by the device's self-reported ``Type``/``SubType`` codes, so adding
 support for another verified model later is a matter of adding one more ``BatteryProfile``
-to ``PROFILES`` - no changes needed in coordinator.py or sensor.py.
+to ``PROFILES`` - no changes needed in coordinator.py or sensor.py. A profile covers every
+model that shares its ``Type``/``SubType``; the exact model and its nameplate rating come from
+the serial number instead (see models.py).
 """
 
 from __future__ import annotations
@@ -29,10 +31,13 @@ from homeassistant.const import (
     PERCENTAGE,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
+    UnitOfEnergy,
     UnitOfPower,
     UnitOfTemperature,
 )
 from homeassistant.helpers.entity import EntityCategory
+
+from .models import lookup_model
 
 # Sentinel values the firmware uses to mean "this channel is not populated".
 # -1 is not one of them: signed fields use it for a real -0.1 A or -0.1 °C (issue #129).
@@ -71,12 +76,18 @@ def _raw(data: dict[str, Any], key: str) -> Any:
     return None if value in _SENTINELS else value
 
 
-# Sensors backed by a field only some firmware versions send (see parse_common()), or by a
-# module slot only some HV stack sizes fill (see parse_lux_y_48100hg01()). sensor.py only
-# creates these when the first reading actually carries a value, rather than leaving an
-# entity stuck at "unknown" forever on a battery that never reports it. Module 1 always exists.
+# Sensors backed by a field only some firmware versions send (see parse_common()), by a
+# module slot only some HV stack sizes fill (see parse_lux_y_48100hg01()), or by a catalog
+# match on the serial number (see models.py). sensor.py only creates these when the first
+# reading actually carries a value, rather than leaving an entity stuck at "unknown" forever
+# on a battery that never reports it. Module 1 always exists.
 FIRMWARE_DEPENDENT_SENSORS = frozenset(
-    {"cycle_count", *(f"hv_module_{i}_voltage" for i in range(2, 17))}
+    {
+        "cycle_count",
+        "rated_capacity",
+        "rated_energy",
+        *(f"hv_module_{i}_voltage" for i in range(2, 17)),
+    }
 )
 
 
@@ -171,7 +182,9 @@ def parse_common(raw: dict[str, Any]) -> dict[str, Any]:
     the nameplate rating. It matches the capacity class the ``SubType`` seems to encode
     (7353 -> 350 Ah, 7500 -> 500 Ah, 7204 -> 200 Ah, and likewise for 7100, 7250, 7300
     and 6100), which can be larger than the model's nameplate: the 314 Ah FLB48314TG1-H
-    reports 350 Ah. There's no nameplate field in the payload to use instead.
+    reports 350 Ah. There's no nameplate field in the payload: ``rated_capacity`` and
+    ``rated_energy`` come from Felicity's catalog instead, by the serial's product code
+    (see models.py), and so does ``model``, the exact model name.
 
     ``BmsCnt`` (charge cycle count) is only present on newer firmware - see issue #42,
     where it was confirmed against the vendor app on a battery running the latest
@@ -183,6 +196,8 @@ def parse_common(raw: dict[str, Any]) -> dict[str, Any]:
     bstate = _raw(raw, "Bstate")
     probes = [_scaled(raw, "BtemList", 0, i, 10) for i in range(4)]
     temperatures = [t for t in probes if t is not None]
+    # On Type 119 the product code names the HV stack's control module, not the stack.
+    catalog = lookup_model(raw) if raw.get("Type") == 112 else None
 
     data: dict[str, Any] = {
         "voltage": voltage,
@@ -210,6 +225,9 @@ def parse_common(raw: dict[str, Any]) -> dict[str, Any]:
         "charge_current_limit": _scaled(raw, "BLVolCu", 1, 0, 10),
         "discharge_current_limit": _scaled(raw, "BLVolCu", 1, 1, 10),
         "serial_number": _raw(raw, "DevSN"),
+        "model": catalog.model if catalog else None,
+        "rated_capacity": catalog.rated_capacity if catalog else None,
+        "rated_energy": catalog.rated_energy if catalog else None,
         "device_timestamp": _device_timestamp(raw),
         "estate": _raw(raw, "Estate"),
         "state": bstate,
@@ -285,6 +303,20 @@ _COMMON_SENSORS: tuple[SensorEntityDescription, ...] = (
         translation_key="capacity",
         native_unit_of_measurement="Ah",
         state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorEntityDescription(
+        key="rated_capacity",
+        translation_key="rated_capacity",
+        native_unit_of_measurement="Ah",
+        # A nameplate constant: no state_class, so it doesn't fill long-term statistics.
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    SensorEntityDescription(
+        key="rated_energy",
+        translation_key="rated_energy",
+        device_class=SensorDeviceClass.ENERGY_STORAGE,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     SensorEntityDescription(
@@ -477,7 +509,9 @@ FLA48171_EU_PROFILE = BatteryProfile(
 
 # Reported in issue #42 as an FLA48300; the reporter later confirmed the label model is
 # LUX-Y-48300LG01. The field shape/scaling was cross-checked live against the vendor app
-# (including BmsCnt/cycle_count, added above) and confirmed 100% correct.
+# (including BmsCnt/cycle_count, added above) and confirmed 100% correct. Also seen: the
+# FLA48280-EU (issue #132, 51.2 V/280 Ah), whose payload matched this mapping but wasn't
+# cross-checked against the vendor app; its firmware (M1 522) doesn't send BmsCnt.
 FLA48300_PROFILE = BatteryProfile(
     name="LUX-Y-48300LG01",
     confidence="verified",
@@ -511,11 +545,10 @@ FLB48314TG1H_PROFILE = BatteryProfile(
 # Reported in issue #59 (Felicity LUX-E series): a 48 V/100 Ah, 16-cell pack. BTemp[1]
 # reported [769, 256] (a bogus 76.9 °C max) while the vendor app showed 20-21 °C, matching
 # BtemList. Voltage, current, SOC and the BtemList temperature mapping were cross-checked
-# against the vendor app. Issue #118: the FLB48100WG1-H (51.2 V/100 Ah, self-heating) reports
-# the same Type/SubType, and its payload was consistent with this mapping, so the device
-# model names both.
+# against the vendor app. Also seen: the FLB48100WG1-H (issue #118, 51.2 V/100 Ah,
+# self-heating), whose payload was consistent with this mapping.
 LUX_E_48100LG03_PROFILE = BatteryProfile(
-    name="LUX-E-48100LG03 / FLB48100WG1-H",
+    name="LUX-E-48100LG03",
     confidence="verified",
     type_code=112,
     subtype_code=7100,
@@ -525,11 +558,11 @@ LUX_E_48100LG03_PROFILE = BatteryProfile(
 # [256, 256] (a bogus 25.6 °C max) while the vendor app showed 20 °C on all four probes,
 # matching BtemList. Voltage, current, SOC, capacity, limits, cell voltages, charging state
 # and the BtemList temperature mapping were cross-checked against the vendor app. Its
-# firmware (M1 519) doesn't send BmsCnt, so cycle_count stays unavailable. Issue #129: the
-# FLA48200-P (51.2 V/205 Ah) reports the same Type/SubType and its owner confirmed the readings
-# against the vendor app, so the device model names both.
+# firmware (M1 519) doesn't send BmsCnt, so cycle_count stays unavailable. Also seen: the
+# FLA48200-P (issue #129, 51.2 V/205 Ah), whose owner confirmed the readings against the
+# vendor app.
 LUX_E_48250LG03_PROFILE = BatteryProfile(
-    name="LUX-E-48250LG03 / FLA48200-P",
+    name="LUX-E-48250LG03",
     confidence="verified",
     type_code=112,
     subtype_code=7250,

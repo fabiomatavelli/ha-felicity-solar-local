@@ -74,6 +74,8 @@ def fla48171_eu_response() -> dict[str, Any]:
 def fla48300_response() -> dict[str, Any]:
     """Raw device JSON reported by a Felicity Solar LUX-Y-48300LG01 (FLA48300, see issue #42).
 
+    The FLA48280-EU (#132) shares this profile.
+
     The serial numbers are placeholders, not the reporter's real ones.
     """
     path = Path(__file__).parent / "fixtures" / "fla48300_response.json"

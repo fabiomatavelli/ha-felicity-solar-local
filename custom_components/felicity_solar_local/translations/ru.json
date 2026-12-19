@@ -87,6 +87,8 @@
       "soc": { "name": "Уровень заряда" },
       "soh": { "name": "Состояние здоровья" },
       "capacity": { "name": "Ёмкость" },
+      "rated_capacity": { "name": "Номинальная ёмкость" },
+      "rated_energy": { "name": "Номинальная энергия" },
       "cycle_count": { "name": "Количество циклов" },
       "max_cell_voltage": { "name": "Макс. напряжение ячейки" },
       "min_cell_voltage": { "name": "Мин. напряжение ячейки" },

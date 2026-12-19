@@ -87,6 +87,8 @@
       "soc": { "name": "Ladezustand" },
       "soh": { "name": "Gesundheitszustand" },
       "capacity": { "name": "Kapazität" },
+      "rated_capacity": { "name": "Nennkapazität" },
+      "rated_energy": { "name": "Nennenergie" },
       "cycle_count": { "name": "Zyklenzahl" },
       "max_cell_voltage": { "name": "Maximale Zellspannung" },
       "min_cell_voltage": { "name": "Minimale Zellspannung" },
