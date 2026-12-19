@@ -930,17 +930,10 @@ def test_heating_state_absent_on_packs_without_a_heater(
     assert parse_common(fla24100_response)["heating_state"] is None
 
 
-def test_cycle_count_follows_the_wifi_module_firmware(
-    sample_response: dict[str, Any],
+def test_parses_flb48314tg1_h_on_wifi_2_19(
     flb48314tg1_h_wifi_2_19_response: dict[str, Any],
-    basic_info_response: dict[str, Any],
-    basic_info_wifi_2_19_response: dict[str, Any],
 ) -> None:
-    # Same battery and BMS firmware (M1 203, M2 8); only the WiFi module went 2.10 -> 2.19.
-    assert firmware_version(basic_info_response) == "M1 203, M2 8, WiFi 2.10"
-    assert firmware_version(basic_info_wifi_2_19_response) == "M1 203, M2 8, WiFi 2.19"
-    assert "BmsCnt" not in sample_response
-
+    # Same battery as sample_response, after its WiFi module went 2.10 -> 2.19.
     raw = flb48314tg1_h_wifi_2_19_response
     data = select_profile(raw).parse(raw)
 

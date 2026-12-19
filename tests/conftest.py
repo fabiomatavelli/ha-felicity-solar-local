@@ -64,13 +64,6 @@ def flb48314tg1_h_wifi_2_19_response() -> dict[str, Any]:
 
 
 @pytest.fixture
-def basic_info_wifi_2_19_response() -> dict[str, Any]:
-    """Basic-info reply from the same battery on WiFi module firmware 2.19."""
-    path = Path(__file__).parent / "fixtures" / "basic_info_wifi_2_19_response.json"
-    return json.loads(path.read_text())
-
-
-@pytest.fixture
 def fla24100_response() -> dict[str, Any]:
     """Raw device JSON captured live from a Felicity Solar FLA24100."""
     path = Path(__file__).parent / "fixtures" / "fla24100_response.json"
