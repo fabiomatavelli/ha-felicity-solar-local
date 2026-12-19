@@ -9,6 +9,7 @@ from homeassistant.core import HomeAssistant
 
 from . import FelicityLocalConfigEntry
 from .const import CONF_HOST
+from .models import CATALOG_VERSION, lookup_model
 from .profiles import firmware_version
 
 # "DevSN"/"wifiSN" are the raw payload keys, "InvSN" the inverter serial the basic-info
@@ -23,6 +24,8 @@ async def async_get_config_entry_diagnostics(
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
     coordinator = entry.runtime_data
+    serial = coordinator.data.raw.get("DevSN")
+    catalog = lookup_model(coordinator.data.raw)
 
     return {
         "entry_data": async_redact_data(dict(entry.data), TO_REDACT),
@@ -34,6 +37,11 @@ async def async_get_config_entry_diagnostics(
         "profile_matched": not coordinator.data.profile.is_generic,
         "profile": coordinator.data.profile.name,
         "profile_confidence": coordinator.data.profile.confidence,
+        # The serial's first 10 digits are the model's product code, not the unit's identity,
+        # so they stay visible to check the catalog match; the rest of the serial is redacted.
+        "product_code": serial[:10] if isinstance(serial, str) else None,
+        "catalog_model": catalog._asdict() if catalog else None,
+        "catalog_version": CATALOG_VERSION,
         # Firmware versions help map which firmware sends which fields (e.g. BmsCnt,
         # issue #58).
         "firmware_version": firmware_version(coordinator.basic_info),

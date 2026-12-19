@@ -285,3 +285,49 @@ async def test_device_without_firmware_info(
     device = _battery_device(hass, sample_response["DevSN"])
     assert device is not None
     assert device.sw_version is None
+
+
+async def test_device_model_and_rating_come_from_the_catalog(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    # The FLB48314TG1-H's serial starts with its product code, 0757048314.
+    await _setup(hass, sample_response)
+    serial = sample_response["DevSN"]
+    registry = er.async_get(hass)
+
+    device = _battery_device(hass, serial)
+    assert device is not None
+    assert device.model == "FLB48314TG1-H"
+    rated_capacity = registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_rated_capacity")
+    rated_energy = registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_rated_energy")
+    assert rated_capacity is not None
+    assert rated_energy is not None
+    assert hass.states.get(rated_capacity).state == "314"
+    assert hass.states.get(rated_energy).state == "16.0"
+
+
+async def test_device_model_names_the_exact_model_within_a_subtype(
+    hass: HomeAssistant, lux_e_48250lg03_response: dict[str, Any]
+) -> None:
+    # SubType 7250 covers the LUX-E-48250LG03 and the FLA48200-P (#129), among others.
+    response = {**lux_e_48250lg03_response, "DevSN": "073904820000000000"}
+    await _setup(hass, response)
+
+    device = _battery_device(hass, response["DevSN"])
+    assert device is not None
+    assert device.model == "FLA48200-P"
+
+
+async def test_device_model_falls_back_to_profile_without_catalog_match(
+    hass: HomeAssistant, lux_e_48250lg03_response: dict[str, Any]
+) -> None:
+    response = {**lux_e_48250lg03_response, "DevSN": "999999999900000000"}
+    await _setup(hass, response)
+    serial = response["DevSN"]
+    registry = er.async_get(hass)
+
+    device = _battery_device(hass, serial)
+    assert device is not None
+    assert device.model == "LUX-E-48250LG03"
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_rated_capacity") is None
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_rated_energy") is None

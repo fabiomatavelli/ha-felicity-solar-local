@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -130,3 +131,17 @@ async def test_diagnostics_redact_inverter_serial_in_basic_info(
 
     assert diagnostics["basic_info"]["InvSN"] == REDACTED
     assert "INV-TEST-SERIAL" not in str(diagnostics)
+
+
+async def test_diagnostics_reports_product_code_and_catalog_model(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    entry = await _setup_entry(hass, sample_response)
+
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+
+    assert diagnostics["product_code"] == "0757048314"
+    assert diagnostics["catalog_model"]["model"] == "FLB48314TG1-H"
+    assert diagnostics["catalog_version"]
+    # Only the product code is visible: every full spelling of the serial stays redacted.
+    assert sample_response["DevSN"] not in json.dumps(diagnostics, default=str)

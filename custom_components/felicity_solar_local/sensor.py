@@ -74,7 +74,8 @@ class FelicityBaseSensor(CoordinatorEntity[FelicityLocalCoordinator], SensorEnti
             identifiers={(DOMAIN, device_id)},
             name=f"Felicity Solar Battery {device_id}",
             manufacturer="Felicity Solar",
-            model=coordinator.data.profile.name,
+            # The exact model from the serial's product code (models.py), else the profile's.
+            model=coordinator.data.data.get("model") or coordinator.data.profile.name,
             sw_version=firmware_version(coordinator.basic_info),
         )
 

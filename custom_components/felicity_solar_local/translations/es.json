@@ -87,6 +87,8 @@
       "soc": { "name": "Estado de carga" },
       "soh": { "name": "Estado de salud" },
       "capacity": { "name": "Capacidad" },
+      "rated_capacity": { "name": "Capacidad nominal" },
+      "rated_energy": { "name": "Energía nominal" },
       "cycle_count": { "name": "Número de ciclos" },
       "max_cell_voltage": { "name": "Tensión máxima de celda" },
       "min_cell_voltage": { "name": "Tensión mínima de celda" },
