@@ -22,6 +22,7 @@ import json
 import sys
 import urllib.request
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -67,17 +68,10 @@ def fetch_catalog() -> dict[str, Any]:
     return catalog
 
 
-def _positive_int(value: Any) -> int | None:
+def _positive(value: Any, cast: Callable[[Any], float]) -> Any:
+    """``value`` as ``cast`` (int or float), or None unless it's a positive number."""
     try:
-        number = int(value)
-    except TypeError, ValueError:
-        return None
-    return number if number > 0 else None
-
-
-def _positive_float(value: Any) -> float | None:
-    try:
-        number = float(value)
+        number = cast(value)
     except TypeError, ValueError:
         return None
     return number if number > 0 else None
@@ -101,7 +95,7 @@ def extract_models(catalog: dict[str, Any]) -> list[Row]:
         for model in group.get("modelList") or []:
             code = str(model.get("productCode") or "").strip()
             name = str(model.get("deviceModel") or "").strip()
-            rated_ah = _positive_int(model.get("capacity"))
+            rated_ah = _positive(model.get("capacity"), int)
             if not code or not name or rated_ah is None:
                 continue
             rows.setdefault(
@@ -112,7 +106,7 @@ def extract_models(catalog: dict[str, Any]) -> list[Row]:
                     code,
                     name,
                     rated_ah,
-                    _positive_float(model.get("ratedEnergy")),
+                    _positive(model.get("ratedEnergy"), float),
                 ),
             )
     return sorted(rows.values())

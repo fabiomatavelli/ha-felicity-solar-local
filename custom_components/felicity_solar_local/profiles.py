@@ -309,7 +309,7 @@ _COMMON_SENSORS: tuple[SensorEntityDescription, ...] = (
         key="rated_capacity",
         translation_key="rated_capacity",
         native_unit_of_measurement="Ah",
-        state_class=SensorStateClass.MEASUREMENT,
+        # A nameplate constant: no state_class, so it doesn't fill long-term statistics.
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     SensorEntityDescription(
