@@ -83,7 +83,7 @@ Type 112 / SubType 7250. 48 V/250 Ah, 16-cell pack. Reported in [#73](https://gi
 Type 119 / SubType 101. High-voltage stack, reported in [#122](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/122). The battery identifies as its LUX-X-96050HCG01 controller.
 
 - **Tested as:** a 614.4 V/50 Ah (30.72 kWh) stack that the BMS reports as 12 modules of 16 cells.
-- **Checked:** voltage, current (negative while discharging), SOC, capacity, bank temperature and cell-voltage extrema with their module/probe or cell positions, module voltages and voltage limits, against the vendor app.
+- **Checked:** voltage, current (the battery's raw sign is negative while discharging; the integration inverts it by default), SOC, capacity, bank temperature and cell-voltage extrema with their module/probe or cell positions, module voltages and voltage limits, against the vendor app.
 - **Caveats:** it has the same payload layout as the [LUX-Y-48100HG01](#lux-y-48100hg01), so it shares its sensors and limits. It's **not** a complete cell readout: the 16 cell voltages are Module 1's only, individual temperature probes are hidden, and current limits are suppressed.
 
 ### LUX-Y-48100HG01

@@ -38,7 +38,7 @@ VERIFIED: set[tuple[int, int, str]] = {
     (112, 7500, "FLA48460TG2-EU"),
     (119, 101, "LUX-X-96050HCG01"),
 }
-# Compared too, but the profile only covers part of what the battery has.
+# Some readings compared, but not enough to call the profile verified.
 PARTIAL: set[tuple[int, int, str]] = {(119, 201, "FLH48100UCG1")}
 
 HEADER = """\
@@ -51,7 +51,7 @@ Every battery model in Felicity's product catalog (version {version}), grouped b
 | Status | Meaning |
 |---|---|
 | ✅ Verified | Readings from this exact model were compared with Felicity's app or cloud. |
-| ⚠️ Partial | Compared too, but the profile doesn't cover everything the battery has. |
+| ⚠️ Partial | Some readings were compared, but not enough to call the profile verified. |
 | 🟢 Expected to work | The model shares its `Type`/`SubType` with a profile, but nobody has confirmed this exact model. |
 | ⚪ Untested | No profile for its `Type`/`SubType`: it loads on a generic profile with unverified scaling. |
 

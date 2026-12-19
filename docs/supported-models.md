@@ -7,7 +7,7 @@ Every battery model in Felicity's product catalog (version 1.1.133), grouped by 
 | Status | Meaning |
 |---|---|
 | ✅ Verified | Readings from this exact model were compared with Felicity's app or cloud. |
-| ⚠️ Partial | Compared too, but the profile doesn't cover everything the battery has. |
+| ⚠️ Partial | Some readings were compared, but not enough to call the profile verified. |
 | 🟢 Expected to work | The model shares its `Type`/`SubType` with a profile, but nobody has confirmed this exact model. |
 | ⚪ Untested | No profile for its `Type`/`SubType`: it loads on a generic profile with unverified scaling. |
 

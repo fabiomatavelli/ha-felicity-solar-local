@@ -55,7 +55,10 @@ def test_checked_models_are_in_the_catalog_and_have_a_profile(
 ) -> None:
     checked = script.VERIFIED | script.PARTIAL
     assert checked <= {(row[0], row[1], row[3]) for row in catalog["models"]}
-    assert {entry[:2] for entry in checked} == set(profiles)
+    codes = {entry[:2] for entry in checked}
+    assert codes <= set(profiles)
+    # A best-effort profile may have no checked model yet.
+    assert {(p.type_code, p.subtype_code) for p in PROFILES if p.confidence == "verified"} <= codes
 
 
 def test_every_profile_has_its_notes(
