@@ -928,3 +928,20 @@ def test_heating_state_absent_on_packs_without_a_heater(
     fla24100_response: dict[str, Any],
 ) -> None:
     assert parse_common(fla24100_response)["heating_state"] is None
+
+
+def test_parses_flb48314tg1_h_on_wifi_2_19(
+    flb48314tg1_h_wifi_2_19_response: dict[str, Any],
+) -> None:
+    # Same battery as sample_response, after its WiFi module went 2.10 -> 2.19.
+    raw = flb48314tg1_h_wifi_2_19_response
+    data = select_profile(raw).parse(raw)
+
+    assert data["cycle_count"] == 69
+    assert data["voltage"] == 53.6
+    assert data["current"] == 17.7
+    assert data["soc"] == 78.0
+    assert data["capacity"] == 350.0
+    assert data["rated_capacity"] == 314
+    assert data["temperature_max"] == 18.0
+    assert data["model"] == "FLB48314TG1-H"
