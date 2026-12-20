@@ -24,7 +24,7 @@ Readings from different packs only match if they're taken at the same moment, be
 
 ### Capacity
 
-The `capacity` sensor shows the capacity the battery's BMS reports (`BatsocList[0][2]`), which isn't always the nameplate rating. It matches the capacity class the `SubType` seems to encode (e.g. 7353 → 350 Ah, 7500 → 500 Ah, 7204 → 200 Ah), which can be larger than the model's nameplate: e.g. the FLB48314TG1-H (314 Ah, reports 350 Ah), the FLA48460TG2-EU (460 Ah, reports 500 Ah) and the FLA48171-EU (171 Ah, reports 200 Ah).
+The `capacity` sensor ("Capacity reported by BMS") shows the capacity the battery's BMS reports (`BatsocList[0][2]`), which isn't always the nameplate rating. It matches the capacity class the `SubType` seems to encode (e.g. 7353 → 350 Ah, 7500 → 500 Ah, 7204 → 200 Ah), which can be larger than the model's nameplate: e.g. the FLB48314TG1-H (314 Ah, reports 350 Ah), the FLA48460TG2-EU (460 Ah, reports 500 Ah) and the FLA48171-EU (171 Ah, reports 200 Ah).
 
 Read it as the BMS's capacity class; the nameplate rating is in the `rated_capacity` (Ah) and `rated_energy` (kWh) sensors, which come from the catalog. On high-voltage stacks (Type 119), the catalog names the control module rather than the stack, so they keep the profile's name and have no rated sensors.
 

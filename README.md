@@ -146,7 +146,7 @@ These are the models whose readings were compared with Felicity's app or cloud:
 
 **Inverters** answer on the same port, but with a different payload - see [#64](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/64). Setup is refused and existing entries get a repair pointing to [partach/ha_felicity](https://github.com/partach/ha_felicity), a community integration focused on Felicity inverters. Felicity batteries with their own WiFi module can still be added here, each by its own IP address (for several identical packs, one battery's diagnostics are enough for a profile request).
 
-**The `capacity` sensor** can read higher than the battery's nameplate (e.g. 350 Ah on the 314 Ah FLB48314TG1-H), because it shows what the BMS reports. The nameplate is in the `rated_capacity` sensor. [Verified profiles](docs/verified-profiles.md#notes-for-every-model) explains this, where temperatures come from and why some batteries have no cycle count.
+**The "Capacity reported by BMS" sensor** (`capacity`) can read higher than the battery's nameplate (e.g. 350 Ah on the 314 Ah FLB48314TG1-H), because it shows what the BMS reports. The nameplate is in the `rated_capacity` sensor. [Verified profiles](docs/verified-profiles.md#notes-for-every-model) explains this, where temperatures come from and why some batteries have no cycle count.
 
 **Have a different Felicity Solar WiFi battery?** You don't need to write any code, or install anything beyond this integration:
 

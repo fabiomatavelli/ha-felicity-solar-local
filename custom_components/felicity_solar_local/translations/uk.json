@@ -93,7 +93,7 @@
       },
       "soc": { "name": "Рівень заряду" },
       "soh": { "name": "Стан здоров'я" },
-      "capacity": { "name": "Ємність" },
+      "capacity": { "name": "Ємність за даними BMS" },
       "rated_capacity": { "name": "Номінальна ємність" },
       "rated_energy": { "name": "Номінальна енергія" },
       "cycle_count": { "name": "Кількість циклів" },
