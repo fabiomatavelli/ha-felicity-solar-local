@@ -29,6 +29,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import (
     PERCENTAGE,
+    SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfEnergy,
@@ -101,6 +102,7 @@ FIRMWARE_DEPENDENT_SENSORS = frozenset(
         "heating_state",
         "rated_capacity",
         "rated_energy",
+        "wifi_signal",
         *BANK_KEYS,
         *(f"hv_module_{i}_voltage" for i in range(2, 17)),
     }
@@ -267,6 +269,8 @@ def parse_common(raw: dict[str, Any]) -> dict[str, Any]:
         "rated_capacity": catalog.rated_capacity if catalog else None,
         "rated_energy": catalog.rated_energy if catalog else None,
         "device_timestamp": _device_timestamp(raw),
+        # Not in the main payload either: coordinator.py merges it in, like timeZMin.
+        "wifi_signal": _raw(raw, "rssi"),
         "estate": _raw(raw, "Estate"),
         "state": bstate,
         "fault": _raw(raw, "Bfault"),
@@ -526,6 +530,15 @@ _COMMON_SENSORS: tuple[SensorEntityDescription, ...] = (
             entity_registry_enabled_default=False,
         )
         for i in range(CELL_COUNT)
+    ),
+    SensorEntityDescription(
+        key="wifi_signal",
+        translation_key="wifi_signal",
+        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+        native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
     ),
     *_DIAGNOSTIC_INT_SENSORS,
 )

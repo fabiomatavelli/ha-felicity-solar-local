@@ -51,10 +51,12 @@ TCP_KEEPALIVE_COUNT = 3  # probes before the OS considers the connection dead
 
 QUERY_COMMAND = b"wifilocalMonitor:get dev real infor"
 # Separate command returning {"dateTime": "<YYYYMMDDHHMMSS>", "timeZMin": <utc offset in
-# minutes>, ...} - the main query's own "date" field carries no timezone, so this is
-# queried once (not every poll) to learn the device's UTC offset. Confirmed live: both
+# minutes>, "rssi": <WiFi signal in dBm>, ...} - the main query's own "date" field carries no
+# timezone, so this is how the device's UTC offset is learned. Confirmed live: both
 # batteries returned timeZMin=60 (UTC+1).
 DATE_QUERY_COMMAND = b"wifilocalMonitor:get Date"
+# Neither value needs every poll, and a battery that doesn't answer costs a timeout each time.
+DATE_QUERY_INTERVAL = 300.0  # seconds
 # Separate command returning the device's model codes and firmware/hardware versions, e.g.
 # {"version": "2.10", "Type": 112, "SubType": 7353, "M1SwVer": 203, "M2SwVer": 8, ...}.
 # Versions don't change between polls, so like the date query it's queried once.

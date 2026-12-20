@@ -26,9 +26,8 @@ from custom_components.felicity_solar_local.profiles import FLB48314TG1H_PROFILE
 pytestmark = pytest.mark.asyncio
 
 API_PATH = "custom_components.felicity_solar_local.coordinator.FelicityLocalClient.async_get_data"
-TZ_PATH = (
-    "custom_components.felicity_solar_local.coordinator.FelicityLocalClient"
-    ".async_get_timezone_offset_minutes"
+DATE_INFO_PATH = (
+    "custom_components.felicity_solar_local.coordinator.FelicityLocalClient.async_get_date_info"
 )
 
 
@@ -61,7 +60,7 @@ async def test_update_data_selects_profile_and_parses(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         result = await coordinator._async_update_data()
 
@@ -70,15 +69,15 @@ async def test_update_data_selects_profile_and_parses(
     assert result.data["voltage"] == 54.04
 
 
-async def test_update_data_fetches_timezone_offset_once_and_merges_it(
+async def test_update_data_does_not_query_date_info_on_every_poll(
     hass: HomeAssistant, sample_response: dict[str, Any]
 ) -> None:
     coordinator = _make_coordinator(hass)
-    tz_mock = AsyncMock(return_value=60)
+    tz_mock = AsyncMock(return_value={"timeZMin": 60})
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, tz_mock),
+        patch(DATE_INFO_PATH, tz_mock),
     ):
         first = await coordinator._async_update_data()
         second = await coordinator._async_update_data()
@@ -87,9 +86,29 @@ async def test_update_data_fetches_timezone_offset_once_and_merges_it(
     assert second.raw["timeZMin"] == 60
     # sample_response.json's "date" is "20260712121556" - at a merged +60min offset.
     assert first.data["device_timestamp"].utcoffset().total_seconds() == 60 * 60
-    # The offset rarely changes (DST only), so it's fetched once per coordinator
-    # lifetime, not on every poll.
     assert tz_mock.call_count == 1
+
+
+async def test_update_data_refreshes_date_info_after_the_interval(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    coordinator = _make_coordinator(hass)
+    date_info = AsyncMock(
+        side_effect=[{"timeZMin": 60, "rssi": -81}, None, {"timeZMin": 0, "rssi": -70}]
+    )
+    results = []
+
+    with (
+        patch(API_PATH, AsyncMock(return_value=sample_response)),
+        patch(DATE_INFO_PATH, date_info),
+    ):
+        for _ in range(3):
+            results.append(await coordinator._async_update_data())
+            coordinator._date_query_due = 0.0
+
+    assert [result.data["wifi_signal"] for result in results] == [-81, None, -70]
+    # A failed refresh keeps the last known offset.
+    assert [result.raw["timeZMin"] for result in results] == [60, 60, 0]
 
 
 async def test_update_data_fetches_basic_info_once(
@@ -102,7 +121,7 @@ async def test_update_data_fetches_basic_info_once(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=60)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value={"timeZMin": 60})),
     ):
         await coordinator._async_update_data()
         await coordinator._async_update_data()
@@ -112,7 +131,7 @@ async def test_update_data_fetches_basic_info_once(
     assert mock_basic_info.call_count == 1
 
 
-async def test_update_data_does_not_retry_timezone_offset_after_a_failed_fetch(
+async def test_update_data_does_not_retry_date_info_right_after_a_failed_fetch(
     hass: HomeAssistant, sample_response: dict[str, Any]
 ) -> None:
     coordinator = _make_coordinator(hass)
@@ -120,7 +139,7 @@ async def test_update_data_does_not_retry_timezone_offset_after_a_failed_fetch(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, tz_mock),
+        patch(DATE_INFO_PATH, tz_mock),
     ):
         first = await coordinator._async_update_data()
         second = await coordinator._async_update_data()
@@ -155,7 +174,7 @@ async def test_invert_current_sign_flips_current_and_power_by_default(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         result = await coordinator._async_update_data()
 
@@ -171,7 +190,7 @@ async def test_invert_current_sign_disabled_keeps_raw_sign(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         result = await coordinator._async_update_data()
 
@@ -187,7 +206,7 @@ async def test_invert_current_sign_is_null_safe(
 
     with (
         patch(API_PATH, AsyncMock(return_value=modified)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         result = await coordinator._async_update_data()
 
@@ -203,7 +222,7 @@ async def test_unrecognized_model_raises_repair_issue(
 
     with (
         patch(API_PATH, AsyncMock(return_value=unknown)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         result = await coordinator._async_update_data()
 
@@ -228,7 +247,7 @@ async def test_inverter_raises_unsupported_inverter_issue(
 
     with (
         patch(API_PATH, AsyncMock(return_value=inverter_type81_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         await coordinator._async_update_data()
 
@@ -249,7 +268,7 @@ async def test_recognized_model_raises_no_repair_issue(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         await coordinator._async_update_data()
 
@@ -265,7 +284,7 @@ async def test_repair_issue_cleared_once_model_is_recognized(
     # Simulate an older release that didn't know this model yet.
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
         patch.object(profiles, "PROFILES", ()),
     ):
         await coordinator._async_update_data()
@@ -274,7 +293,7 @@ async def test_repair_issue_cleared_once_model_is_recognized(
     fresh = _make_coordinator(hass)
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         await fresh._async_update_data()
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
@@ -288,7 +307,7 @@ async def test_repair_issue_not_recreated_on_every_poll(
 
     with (
         patch(API_PATH, AsyncMock(return_value=unknown)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
         patch(
             "custom_components.felicity_solar_local.coordinator.ir.async_create_issue"
         ) as create_issue,
@@ -305,7 +324,7 @@ async def test_repair_issue_for_previous_model_cleared_when_model_changes(
     coordinator = _make_coordinator(hass)
     registry = ir.async_get(hass)
 
-    with patch(TZ_PATH, AsyncMock(return_value=None)):
+    with patch(DATE_INFO_PATH, AsyncMock(return_value=None)):
         with patch(API_PATH, AsyncMock(return_value={**sample_response, "SubType": 9998})):
             await coordinator._async_update_data()
         assert registry.async_get_issue(DOMAIN, "unrecognized_model_112_9998") is not None

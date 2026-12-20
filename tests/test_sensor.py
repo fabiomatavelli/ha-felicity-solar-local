@@ -21,9 +21,8 @@ from custom_components.felicity_solar_local.const import (
 pytestmark = pytest.mark.asyncio
 
 API_PATH = "custom_components.felicity_solar_local.coordinator.FelicityLocalClient.async_get_data"
-TZ_PATH = (
-    "custom_components.felicity_solar_local.coordinator.FelicityLocalClient"
-    ".async_get_timezone_offset_minutes"
+DATE_INFO_PATH = (
+    "custom_components.felicity_solar_local.coordinator.FelicityLocalClient.async_get_date_info"
 )
 
 
@@ -40,7 +39,7 @@ async def test_setup_entry_creates_sensors_with_correct_state(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=60)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value={"timeZMin": 60})),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -73,7 +72,7 @@ async def test_raw_data_sensor_absent_by_default(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=60)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value={"timeZMin": 60})),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -96,7 +95,7 @@ async def test_raw_data_sensor_present_when_enabled(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=60)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value={"timeZMin": 60})),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -124,7 +123,7 @@ async def test_setup_entry_creates_charging_state_sensor(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=60)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value={"timeZMin": 60})),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -152,7 +151,7 @@ async def test_unload_entry(hass: HomeAssistant, sample_response: dict[str, Any]
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=60)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value={"timeZMin": 60})),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -173,7 +172,7 @@ async def _setup(hass: HomeAssistant, response: dict[str, Any]) -> MockConfigEnt
 
     with (
         patch(API_PATH, AsyncMock(return_value=response)),
-        patch(TZ_PATH, AsyncMock(return_value=60)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value={"timeZMin": 60})),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
@@ -420,7 +419,7 @@ async def test_bank_sensors_survive_a_reload_while_the_bank_is_short_a_pack(
 
     with (
         patch(API_PATH, AsyncMock(return_value={**sample_response, "BMSpara": [[1, 2]]})),
-        patch(TZ_PATH, AsyncMock(return_value=0)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value={"timeZMin": 0})),
     ):
         assert await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
@@ -432,3 +431,33 @@ async def test_bank_sensors_survive_a_reload_while_the_bank_is_short_a_pack(
         await entry.runtime_data.async_refresh()
         await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == "96.0"
+
+
+async def test_wifi_signal_sensor(hass: HomeAssistant, sample_response: dict[str, Any]) -> None:
+    unique_id = f"{sample_response['DevSN']}_wifi_signal"
+    registry = er.async_get(hass)
+
+    # No "rssi" in the reply: not created.
+    entry = await _setup(hass, sample_response)
+    assert registry.async_get_entity_id("sensor", DOMAIN, unique_id) is None
+
+    async def reload(date_info: dict[str, Any] | None) -> None:
+        with (
+            patch(API_PATH, AsyncMock(return_value=sample_response)),
+            patch(DATE_INFO_PATH, AsyncMock(return_value=date_info)),
+        ):
+            assert await hass.config_entries.async_reload(entry.entry_id)
+            await hass.async_block_till_done()
+
+    await reload({"timeZMin": 60, "rssi": -81})
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, unique_id)
+    assert entity_id is not None
+    assert registry.entities[entity_id].disabled is True
+
+    registry.async_update_entity(entity_id, disabled_by=None)
+    await reload({"timeZMin": 60, "rssi": -81})
+    assert hass.states.get(entity_id).state == "-81"
+
+    # One failed query at startup must not remove an entity the user enabled.
+    await reload(None)
+    assert hass.states.get(entity_id).state == "unknown"

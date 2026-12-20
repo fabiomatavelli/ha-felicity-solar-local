@@ -128,8 +128,8 @@ class FelicityLocalClient:
         async with self._lock:
             await self._disconnect()
 
-    async def async_get_timezone_offset_minutes(self) -> int | None:
-        """Query the device's self-reported UTC offset (``wifilocalMonitor:get Date``).
+    async def async_get_date_info(self) -> dict[str, Any] | None:
+        """Query the device's UTC offset and WiFi signal (``wifilocalMonitor:get Date``).
 
         Shares the same connect/reuse logic as async_get_data - including reusing an
         already-open persistent connection - rather than opening a second, concurrent
@@ -138,15 +138,13 @@ class FelicityLocalClient:
         polling connection. Best-effort: any failure returns None (treat as "unknown")
         rather than raising, since this is supplementary info, not the main poll data.
         """
-        data = await self._async_best_effort_query(DATE_QUERY_COMMAND)
-        offset = data.get("timeZMin") if data is not None else None
-        return offset if isinstance(offset, int) else None
+        return await self._async_best_effort_query(DATE_QUERY_COMMAND)
 
     async def async_get_basic_info(self) -> dict[str, Any] | None:
         """Query the device's model codes and firmware versions (``get dev basice infor``).
 
         Same connection handling and best-effort semantics as
-        async_get_timezone_offset_minutes: any failure returns None.
+        async_get_date_info: any failure returns None.
         """
         return await self._async_best_effort_query(BASIC_INFO_QUERY_COMMAND)
 

@@ -97,6 +97,7 @@
       "rated_capacity": { "name": "Номинальная ёмкость" },
       "rated_energy": { "name": "Номинальная энергия" },
       "cycle_count": { "name": "Количество циклов" },
+      "wifi_signal": { "name": "Сигнал Wi-Fi" },
       "max_cell_voltage": { "name": "Макс. напряжение ячейки" },
       "min_cell_voltage": { "name": "Мин. напряжение ячейки" },
       "max_cell_number": { "name": "Номер ячейки с макс. напряжением" },

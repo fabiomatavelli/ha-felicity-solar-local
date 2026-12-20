@@ -305,7 +305,7 @@ async def test_one_shot_mode_does_not_enable_tcp_keepalive(fake_server: _FakeSer
         await client._disconnect()
 
 
-async def test_async_get_timezone_offset_minutes_parses_response(
+async def test_async_get_date_info_parses_response(
     fake_server: _FakeServer,
 ) -> None:
     port = await fake_server.start(
@@ -314,13 +314,13 @@ async def test_async_get_timezone_offset_minutes_parses_response(
     )
     client = FelicityLocalClient("127.0.0.1", port, timeout=2.0)
 
-    offset = await client.async_get_timezone_offset_minutes()
+    info = await client.async_get_date_info()
 
-    assert offset == 60
+    assert info == {"CommVer": 1, "timeZMin": 60, "rssi": -79}
     assert fake_server.received_command == b"wifilocalMonitor:get Date"
 
 
-async def test_async_get_timezone_offset_minutes_returns_none_on_failure(
+async def test_async_get_date_info_returns_none_on_failure(
     fake_server: _FakeServer,
 ) -> None:
     port = await fake_server.start(
@@ -329,10 +329,10 @@ async def test_async_get_timezone_offset_minutes_returns_none_on_failure(
     )
     client = FelicityLocalClient("127.0.0.1", port, timeout=2.0)
 
-    assert await client.async_get_timezone_offset_minutes() is None
+    assert await client.async_get_date_info() is None
 
 
-async def test_async_get_timezone_offset_minutes_reuses_open_persistent_connection(
+async def test_async_get_date_info_reuses_open_persistent_connection(
     fake_server: _FakeServer, sample_response: dict[str, Any]
 ) -> None:
     # The device's embedded TCP stack may only support one connection at a time, so the
@@ -346,13 +346,13 @@ async def test_async_get_timezone_offset_minutes_reuses_open_persistent_connecti
     client = FelicityLocalClient("127.0.0.1", port, timeout=2.0, persistent=True)
 
     await client.async_get_data()
-    offset = await client.async_get_timezone_offset_minutes()
+    info = await client.async_get_date_info()
 
-    assert offset == 60
+    assert info == {"CommVer": 1, "timeZMin": 60, "rssi": -79}
     assert fake_server.connection_count == 1
 
 
-async def test_async_get_timezone_offset_minutes_does_not_leave_one_shot_connection_open(
+async def test_async_get_date_info_does_not_leave_one_shot_connection_open(
     fake_server: _FakeServer,
 ) -> None:
     port = await fake_server.start(
@@ -361,7 +361,7 @@ async def test_async_get_timezone_offset_minutes_does_not_leave_one_shot_connect
     )
     client = FelicityLocalClient("127.0.0.1", port, timeout=2.0)  # persistent=False
 
-    await client.async_get_timezone_offset_minutes()
+    await client.async_get_date_info()
 
     assert client._writer is None
 

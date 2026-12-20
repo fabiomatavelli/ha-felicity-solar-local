@@ -97,6 +97,7 @@
       "rated_capacity": { "name": "Capacità nominale" },
       "rated_energy": { "name": "Energia nominale" },
       "cycle_count": { "name": "Numero di cicli" },
+      "wifi_signal": { "name": "Segnale Wi-Fi" },
       "max_cell_voltage": { "name": "Tensione massima cella" },
       "min_cell_voltage": { "name": "Tensione minima cella" },
       "max_cell_number": { "name": "Cella a tensione massima" },

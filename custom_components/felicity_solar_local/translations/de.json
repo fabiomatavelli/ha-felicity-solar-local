@@ -97,6 +97,7 @@
       "rated_capacity": { "name": "Nennkapazität" },
       "rated_energy": { "name": "Nennenergie" },
       "cycle_count": { "name": "Zyklenzahl" },
+      "wifi_signal": { "name": "WLAN-Signal" },
       "max_cell_voltage": { "name": "Maximale Zellspannung" },
       "min_cell_voltage": { "name": "Minimale Zellspannung" },
       "max_cell_number": { "name": "Zelle mit maximaler Spannung" },

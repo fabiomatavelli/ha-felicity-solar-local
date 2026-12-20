@@ -53,7 +53,8 @@ async def async_setup_entry(
             )
             # A bank can be short a pack for a while (maintenance, a loose comms cable, a
             # rebooting BMS), so a known bank sensor stays and reads "unknown" until it's back.
-            if registered is None or description.key not in BANK_KEYS:
+            # Likewise the WiFi signal, whose separate query can fail once at startup.
+            if registered is None or description.key not in (*BANK_KEYS, "wifi_signal"):
                 if registered is not None:
                     registry.async_remove(registered)
                 continue

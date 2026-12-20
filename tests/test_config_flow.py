@@ -30,9 +30,8 @@ from custom_components.felicity_solar_local.const import (
 pytestmark = pytest.mark.asyncio
 
 API_PATH = "custom_components.felicity_solar_local.config_flow.FelicityLocalClient.async_get_data"
-TZ_PATH = (
-    "custom_components.felicity_solar_local.config_flow.FelicityLocalClient"
-    ".async_get_timezone_offset_minutes"
+DATE_INFO_PATH = (
+    "custom_components.felicity_solar_local.config_flow.FelicityLocalClient.async_get_date_info"
 )
 
 
@@ -42,7 +41,7 @@ async def test_user_flow_success(hass: HomeAssistant, sample_response: dict[str,
     # module imported it, so this also covers the coordinator's client.
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_USER}
@@ -125,7 +124,7 @@ DHCP_INFO = DhcpServiceInfo(
 async def test_dhcp_flow_success(hass: HomeAssistant, sample_response: dict[str, Any]) -> None:
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         result = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": config_entries.SOURCE_DHCP}, data=DHCP_INFO
@@ -214,7 +213,7 @@ async def test_reconfigure_flow_success(
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         result = await entry.start_reconfigure_flow(hass)
         assert result["type"] is FlowResultType.FORM
@@ -278,7 +277,7 @@ async def test_reconfigure_flow_allows_host_change_without_serial(
 
     with (
         patch(API_PATH, AsyncMock(return_value=no_serial)),
-        patch(TZ_PATH, AsyncMock(return_value=None)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
     ):
         result = await entry.start_reconfigure_flow(hass)
         result = await hass.config_entries.flow.async_configure(
