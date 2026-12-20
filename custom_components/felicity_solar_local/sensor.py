@@ -79,12 +79,20 @@ class FelicityBaseEntity(CoordinatorEntity[FelicityLocalCoordinator]):
         super().__init__(coordinator)
         device_id = _device_id(coordinator)
         self._device_id = device_id
+        raw = coordinator.data.raw
+        type_code, subtype_code = raw.get("Type"), raw.get("SubType")
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, device_id)},
             name=f"Felicity Solar Battery {device_id}",
             manufacturer="Felicity Solar",
             # The exact model from the serial's product code (models.py), else the profile's.
             model=coordinator.data.data.get("model") or coordinator.data.profile.name,
+            # The codes that pick the profile, written as in the README's model table.
+            model_id=(
+                None
+                if type_code is None or subtype_code is None
+                else f"{type_code} / {subtype_code}"
+            ),
             sw_version=firmware_version(coordinator.basic_info),
             serial_number=coordinator.data.data.get("serial_number"),
         )

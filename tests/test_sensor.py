@@ -275,6 +275,23 @@ async def test_device_reports_firmware_version(
     assert device.sw_version == "M1 203, M2 8, WiFi 2.10"
 
 
+@pytest.mark.parametrize(
+    ("codes", "model_id"),
+    [({}, "112 / 7353"), ({"SubType": None}, None)],
+)
+async def test_device_reports_type_codes_as_model_id(
+    hass: HomeAssistant,
+    sample_response: dict[str, Any],
+    codes: dict[str, Any],
+    model_id: str | None,
+) -> None:
+    await _setup(hass, {**sample_response, **codes})
+
+    device = _battery_device(hass, sample_response["DevSN"])
+    assert device is not None
+    assert device.model_id == model_id
+
+
 async def test_serial_number_is_on_the_device_not_a_sensor(
     hass: HomeAssistant, sample_response: dict[str, Any]
 ) -> None:
