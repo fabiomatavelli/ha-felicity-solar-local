@@ -331,3 +331,44 @@ async def test_device_model_falls_back_to_profile_without_catalog_match(
     assert device.model == "LUX-E-48250LG03"
     assert registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_rated_capacity") is None
     assert registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_rated_energy") is None
+
+
+async def test_bank_sensors_registered_but_disabled_on_a_parallel_bank(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    serial = sample_response["DevSN"]
+    await _setup(hass, sample_response)
+
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_bank_soc")
+    assert entity_id is not None
+    assert registry.entities[entity_id].disabled is True
+
+
+async def test_bank_current_follows_the_sign_convention(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    serial = sample_response["DevSN"]
+    registry = er.async_get(hass)
+    registry.async_get_or_create("sensor", DOMAIN, f"{serial}_bank_current", disabled_by=None)
+    registry.async_get_or_create("sensor", DOMAIN, f"{serial}_bank_power", disabled_by=None)
+    await _setup(hass, sample_response)
+
+    # Charging, so negative by default like the pack's own current and power.
+    for key, expected in (("bank_current", -56.6), ("bank_power", -3056.4)):
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_{key}")
+        assert entity_id is not None
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert float(state.state) == expected
+
+
+async def test_bank_sensors_skipped_on_a_single_pack(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    serial = sample_response["DevSN"]
+    await _setup(hass, {**sample_response, "BMSpara": [[1, 2]]})
+
+    registry = er.async_get(hass)
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_bank_soc") is None
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_soc") is not None

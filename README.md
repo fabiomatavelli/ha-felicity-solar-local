@@ -19,6 +19,9 @@ onboard WiFi module using its local TCP/JSON protocol.
 - **All battery data**: voltage, current, power, SOC, SOH, capacity, cycle count (only when the battery's WiFi module firmware reports it), all 16
   individual cell voltages, min/max cell voltage, temperatures, charge/discharge limits,
   heater status (on self-heating models such as the FLB48314TG1-H), fault/warning codes.
+- **Bank values**: on the FLB48314TG1 and FLB48314TG1-H, packs connected in parallel also report
+  the whole bank's SOC, voltage, current, power, temperature range and current limits (disabled
+  by default - see [Bank values](docs/verified-profiles.md#bank-values)).
 - **Nothing hidden**: an optional diagnostic "Raw data" sensor exposes the complete device
   payload as attributes, even fields not mapped to a dedicated sensor (off by default - see
   Configuration below).

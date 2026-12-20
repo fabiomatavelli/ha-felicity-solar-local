@@ -945,3 +945,76 @@ def test_parses_flb48314tg1_h_on_wifi_2_19(
     assert data["rated_capacity"] == 314
     assert data["temperature_max"] == 18.0
     assert data["model"] == "FLB48314TG1-H"
+
+
+def test_bank_values_of_a_two_pack_bank(sample_response: dict[str, Any]) -> None:
+    data = select_profile(sample_response).parse(sample_response)
+    assert data["bank_pack_count"] == 2
+    assert data["bank_soc"] == 96.0
+    assert data["bank_voltage"] == 54.0
+    assert data["bank_current"] == 56.6
+    assert data["bank_power"] == 3056.4
+    assert data["bank_temperature_max"] == 26.0
+    assert data["bank_temperature_min"] == 26.0
+    # Twice this pack's own 32 A and 160 A limits.
+    assert data["bank_charge_current_limit"] == 64.0
+    assert data["bank_discharge_current_limit"] == 320.0
+
+
+# BattList[1][0], BatsocList[0][0], BLVolCu[1] and Batt[1][0] of four packs in one bank, read
+# within a few seconds of each other. The first is an FLB48314TG1, the others FLB48314TG1-H.
+FOUR_PACK_BANK = (
+    (75, 7800, [1600, 1600], 309),
+    (74, 7500, [1440, 1600], 308),
+    (79, 7500, [1600, 1600], 306),
+    (77, 7500, [1600, 1600], 301),
+)
+
+
+def test_bank_values_match_the_sum_of_four_live_packs(sample_response: dict[str, Any]) -> None:
+    readings = [
+        FLB48314TG1H_PROFILE.parse(
+            {
+                **sample_response,
+                "BMSpara": [[4, 30]],
+                "Batt": [[53600], [bank_current], [None]],
+                "Batsoc": [[7500, 1000, 1400000]],
+                "BattList": [[53570, 65535], [current, -1]],
+                "BatsocList": [[soc, 1000, 350000]],
+                "BTemp": [[110, 100], [256, 1024]],
+                "LVolCur": [[576, 480], [6240, 6400]],
+                "BLVolCu": [[576, 480], limits],
+            }
+        )
+        for current, soc, limits, bank_current in FOUR_PACK_BANK
+    ]
+    total = sum(data["current"] for data in readings)
+    for data in readings:
+        assert data["bank_pack_count"] == 4
+        assert data["bank_soc"] == 75.0
+        assert data["bank_current"] == pytest.approx(total, abs=0.5)
+        assert (data["bank_temperature_max"], data["bank_temperature_min"]) == (11.0, 10.0)
+    for limit in ("charge_current_limit", "discharge_current_limit"):
+        assert readings[0][f"bank_{limit}"] == pytest.approx(sum(data[limit] for data in readings))
+
+
+@pytest.mark.parametrize("bmspara", [None, [], [[1, 2]], [[0, 0]], [[65535, 0]], [["2", 6]]])
+def test_bank_values_are_none_without_a_second_pack(
+    sample_response: dict[str, Any], bmspara: Any
+) -> None:
+    data = FLB48314TG1H_PROFILE.parse({**sample_response, "BMSpara": bmspara})
+    assert all(value is None for key, value in data.items() if key.startswith("bank_"))
+    assert data["voltage"] == 54.04
+
+
+def test_bank_power_is_none_without_bank_current(sample_response: dict[str, Any]) -> None:
+    data = FLB48314TG1H_PROFILE.parse({**sample_response, "Batt": [[54000], [65535], [None]]})
+    assert data["bank_voltage"] == 54.0
+    assert data["bank_current"] is None
+    assert data["bank_power"] is None
+
+
+def test_bank_values_only_on_the_checked_profile() -> None:
+    for profile in (*PROFILES, DEFAULT_PROFILE):
+        has_bank = any(desc.key.startswith("bank_") for desc in profile.sensors)
+        assert has_bank is (profile is FLB48314TG1H_PROFILE)
