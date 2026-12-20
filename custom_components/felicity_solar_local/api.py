@@ -48,7 +48,10 @@ _LOGGER = logging.getLogger(__name__)
 
 # The firmware reports a zero pack voltage when a read happens mid-boot/mid-update.
 # Treat that as an invalid snapshot rather than publishing a zeroed voltage.
-_PACK_VOLTAGE_PATH = ("Batt", 0, 0)
+# Batt is the voltage of the whole parallel bank, so it can look fine while the pack's own
+# fields (BattList and the others the sensors use) still read zero.
+_BANK_VOLTAGE_PATH = ("Batt", 0, 0)
+_PACK_VOLTAGE_PATH = ("BattList", 0, 0)
 
 
 class FelicityLocalError(Exception):
@@ -300,8 +303,11 @@ class FelicityLocalClient:
         return data
 
     def _validate(self, data: dict[str, Any]) -> None:
-        voltage = _extract_path(data, _PACK_VOLTAGE_PATH)
-        if not voltage:
+        # Only a zero BattList is invalid: inverters don't send the field at all.
+        if (
+            not _extract_path(data, _BANK_VOLTAGE_PATH)
+            or _extract_path(data, _PACK_VOLTAGE_PATH) == 0
+        ):
             raise FelicityProtocolError(
                 f"Battery at {self.host}:{self.port} returned an invalid/empty snapshot "
                 f"(pack voltage missing or zero)"
