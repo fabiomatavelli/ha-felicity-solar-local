@@ -66,7 +66,7 @@ Type 112 / SubType 7500. 48 V/460 Ah, 16-cell pack. Reported in [#50](https://gi
 
 Type 112 / SubType 7353. 51.2 V/314 Ah, 16-cell pack. The reference model this integration was built against.
 
-- **Checked:** field names and scaling, live against the same battery's readings from Felicity's cloud API; temperatures, live against the vendor app on two packs; cycle count (sent since its WiFi module went to firmware 2.19), against the vendor app; [bank values](#bank-values), live on a bank of four packs (one FLB48314TG1, three FLB48314TG1-H) while charging and a bank of two FLB48314TG1-H while discharging, against the sum of the packs' own currents and limits, but not against the vendor app.
+- **Checked:** field names and scaling, live against the same battery's readings from Felicity's cloud API; temperatures, live against the vendor app on two packs; cycle count (sent since its WiFi module went to firmware 2.19), against the vendor app; [bank values](#bank-values), live on a bank of four packs (one FLB48314TG1, three FLB48314TG1-H) while charging and a bank of two FLB48314TG1-H while charging and discharging, against the sum of the packs' own currents and limits, but not against the vendor app.
 - **Caveat:** the `capacity` sensor reads 350 Ah, while the vendor app and nameplate say 314 Ah (see [Capacity](#capacity)).
 
 ### LUX-E-48100LG03
