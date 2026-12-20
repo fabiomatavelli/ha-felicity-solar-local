@@ -292,7 +292,8 @@ def _bank_values(raw: dict[str, Any]) -> dict[str, Any]:
     limits were the sum of the packs' own ``BLVolCu`` limits (but for one reading, taken while
     a limit changed), and ``Batt[1][0]`` is the bank's total current, typically within 1 A of
     the sum of the packs' own. Readings taken further apart differ more, as the load changes.
-    Also matched on two packs each of SubType 7353 (discharging) and 7500 (charging, issue #50).
+    Also matched on two packs each of SubType 7353 and 7500 (issue #50), both charging and
+    discharging.
 
     ``Batsoc`` is passed on as reported. It stays close to the average of the packs' own SOCs
     (75.0 to 75.7 % with the packs at 78/75/75/75 %, 17.5 % with both at 17 %), but the exact
@@ -678,7 +679,7 @@ FLA48300_PROFILE = BatteryProfile(
 
 # Reported in issue #50: a 48 V, 16-cell pack. The BtemList temperature mapping was
 # cross-checked live against the vendor app and confirmed correct. The bank values were
-# checked on two packs in parallel, while charging.
+# checked on two packs in parallel, while charging and discharging.
 # Known caveat: BatsocList[0][2] (capacity) reads 500000 (500.0 Ah) against the 460 Ah
 # nameplate: the BMS reports the capacity class of its SubType (500 Ah for 7500), not the
 # nameplate rating; see parse_common().

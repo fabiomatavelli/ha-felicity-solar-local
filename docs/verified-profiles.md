@@ -59,7 +59,7 @@ Type 112 / SubType 7204. 51.2 V/171 Ah, 16-cell pack. Reported in [#69](https://
 
 Type 112 / SubType 7500. 48 V/460 Ah, 16-cell pack. Reported in [#50](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/50).
 
-- **Checked:** temperatures, live against the vendor app; [bank values](#bank-values), on a bank of two packs while charging, against both packs' own currents, limits and temperatures, but not while discharging or against the vendor app.
+- **Checked:** temperatures, live against the vendor app; [bank values](#bank-values), on a bank of two packs while charging and discharging, against both packs' own currents, limits and temperatures, but not against the vendor app.
 - **Caveat:** the `capacity` sensor reads 500 Ah, while the nameplate says 460 Ah (see [Capacity](#capacity)).
 
 ### FLB48314TG1-H
