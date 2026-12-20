@@ -275,6 +275,22 @@ async def test_device_reports_firmware_version(
     assert device.sw_version == "M1 203, M2 8, WiFi 2.10"
 
 
+async def test_serial_number_is_on_the_device_not_a_sensor(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    # Up to 1.15.0 it was a sensor, so one may be left in the registry.
+    serial = sample_response["DevSN"]
+    registry = er.async_get(hass)
+    registry.async_get_or_create("sensor", DOMAIN, f"{serial}_serial_number")
+
+    await _setup(hass, sample_response)
+
+    assert registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_serial_number") is None
+    device = _battery_device(hass, serial)
+    assert device is not None
+    assert device.serial_number == serial
+
+
 async def test_device_without_firmware_info(
     hass: HomeAssistant, sample_response: dict[str, Any], mock_basic_info: AsyncMock
 ) -> None:

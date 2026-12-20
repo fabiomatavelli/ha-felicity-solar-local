@@ -504,11 +504,6 @@ _COMMON_SENSORS: tuple[SensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
     ),
-    SensorEntityDescription(
-        key="serial_number",
-        translation_key="serial_number",
-        entity_category=EntityCategory.DIAGNOSTIC,
-    ),
     # Disabled by default: it changes on every poll, so it would write a new state to the
     # recorder every few seconds for little day-to-day use.
     SensorEntityDescription(
