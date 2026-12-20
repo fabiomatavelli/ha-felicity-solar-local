@@ -372,3 +372,30 @@ async def test_bank_sensors_skipped_on_a_single_pack(
     registry = er.async_get(hass)
     assert registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_bank_soc") is None
     assert registry.async_get_entity_id("sensor", DOMAIN, f"{serial}_soc") is not None
+
+
+async def test_bank_sensors_survive_a_reload_while_the_bank_is_short_a_pack(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    serial = sample_response["DevSN"]
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_or_create(
+        "sensor", DOMAIN, f"{serial}_bank_soc", disabled_by=None
+    ).entity_id
+    entry = await _setup(hass, sample_response)
+    assert hass.states.get(entity_id).state == "96.0"
+
+    with (
+        patch(API_PATH, AsyncMock(return_value={**sample_response, "BMSpara": [[1, 2]]})),
+        patch(TZ_PATH, AsyncMock(return_value=0)),
+    ):
+        assert await hass.config_entries.async_reload(entry.entry_id)
+        await hass.async_block_till_done()
+    assert registry.async_get(entity_id) is not None
+    assert hass.states.get(entity_id).state == "unknown"
+
+    # The next poll with the bank complete again brings the value back, without a reload.
+    with patch(API_PATH, AsyncMock(return_value=sample_response)):
+        await entry.runtime_data.async_refresh()
+        await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "96.0"

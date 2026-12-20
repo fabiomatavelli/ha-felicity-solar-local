@@ -18,7 +18,7 @@ Temperatures, on every model, come from the pack's own probes (`BtemList`), whic
 
 ### Bank values
 
-Packs connected in parallel each report the whole bank as well as themselves: `Batt` (voltage, current), `Batsoc` (SOC), `LVolCur` (limits), `BTemp[0]` (max/min temperature) and `BMSpara[0][0]` (number of packs). On profiles where they've been checked, these are the `bank_*` sensors. They're only created when the battery reports at least two packs, and are disabled by default, since every pack reports the same values: enable them on one pack, or on a second one as a fallback.
+Packs connected in parallel each report the whole bank as well as themselves: `Batt` (voltage, current), `Batsoc` (SOC), `LVolCur` (limits), `BTemp[0]` (max/min temperature) and `BMSpara[0][0]` (number of packs). On profiles where they've been checked, these are the `bank_*` sensors. They're only created when the battery reports at least two packs (once created, they stay and read "unknown" while the bank is short a pack), and are disabled by default, since every pack reports the same values: enable them on one pack, or on a second one as a fallback.
 
 Readings from different packs only match if they're taken at the same moment, because the bank current follows the load. The bank SOC stays close to the average of the packs' own SOCs, but the exact rule isn't known, so it's shown as reported.
 

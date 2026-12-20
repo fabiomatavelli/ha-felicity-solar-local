@@ -16,7 +16,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import FelicityLocalConfigEntry
 from .const import CONF_ENABLE_RAW_DATA_SENSOR, DEFAULT_ENABLE_RAW_DATA_SENSOR, DOMAIN
 from .coordinator import FelicityLocalCoordinator
-from .profiles import FIRMWARE_DEPENDENT_SENSORS, firmware_version
+from .profiles import BANK_KEYS, FIRMWARE_DEPENDENT_SENSORS, firmware_version
 
 RAW_DATA_DESCRIPTION = SensorEntityDescription(
     key="raw_data",
@@ -44,10 +44,15 @@ async def async_setup_entry(
             # This battery's firmware doesn't send the field, so the entity would only
             # ever read "unknown". Also drop one left registered by an earlier version of
             # the integration; it comes back on reload once a firmware update adds the field.
-            stale = registry.async_get_entity_id("sensor", DOMAIN, f"{device_id}_{description.key}")
-            if stale is not None:
-                registry.async_remove(stale)
-            continue
+            registered = registry.async_get_entity_id(
+                "sensor", DOMAIN, f"{device_id}_{description.key}"
+            )
+            # A bank can be short a pack for a while (maintenance, a loose comms cable, a
+            # rebooting BMS), so a known bank sensor stays and reads "unknown" until it's back.
+            if registered is None or description.key not in BANK_KEYS:
+                if registered is not None:
+                    registry.async_remove(registered)
+                continue
         entities.append(FelicitySensor(coordinator, description))
 
     if entry.options.get(CONF_ENABLE_RAW_DATA_SENSOR, DEFAULT_ENABLE_RAW_DATA_SENSOR):

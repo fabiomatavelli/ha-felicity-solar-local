@@ -77,7 +77,7 @@ def _raw(data: dict[str, Any], key: str) -> Any:
 
 
 # Values of the whole parallel bank, as every pack in it reports them (see _bank_values()).
-_BANK_KEYS = (
+BANK_KEYS = (
     "bank_pack_count",
     "bank_soc",
     "bank_voltage",
@@ -101,7 +101,7 @@ FIRMWARE_DEPENDENT_SENSORS = frozenset(
         "heating_state",
         "rated_capacity",
         "rated_energy",
-        *_BANK_KEYS,
+        *BANK_KEYS,
         *(f"hv_module_{i}_voltage" for i in range(2, 17)),
     }
 )
@@ -298,7 +298,7 @@ def _bank_values(raw: dict[str, Any]) -> dict[str, Any]:
     """
     pack_count = _path(raw, "BMSpara", 0, 0)
     if type(pack_count) is not int or pack_count < 2:
-        return dict.fromkeys(_BANK_KEYS)
+        return dict.fromkeys(BANK_KEYS)
 
     voltage = _scaled(raw, "Batt", 0, 0, 1000)
     current = _scaled(raw, "Batt", 1, 0, 10)
