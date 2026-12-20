@@ -66,7 +66,7 @@ class FelicityLocalCoordinator(DataUpdateCoordinator[FelicityBatteryData]):
         self._invert_current_sign = invert_current_sign
         self._tz_offset_minutes: int | None = None
         self._rssi: int | None = None
-        self._date_query_due: float | None = None
+        self._date_query_due = 0.0
         # Raw "get dev basice infor" payload (firmware versions), fetched once; None if the
         # battery didn't answer it.
         self.basic_info: dict[str, Any] | None = None
@@ -83,7 +83,7 @@ class FelicityLocalCoordinator(DataUpdateCoordinator[FelicityBatteryData]):
 
         # A separate command from the main query above, but it reuses the same connection in
         # persistent mode (see api.py) rather than opening a second one.
-        if self._date_query_due is None or time.monotonic() >= self._date_query_due:
+        if time.monotonic() >= self._date_query_due:
             date_info = await self.client.async_get_date_info() or {}
             self._date_query_due = time.monotonic() + DATE_QUERY_INTERVAL
             # The offset only changes across DST transitions, so a failed query keeps the last

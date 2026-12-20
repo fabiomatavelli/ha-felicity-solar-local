@@ -154,7 +154,7 @@ def _device_timestamp(raw: dict[str, Any]) -> datetime | None:
     """Parse the device's self-reported ``date`` field (``YYYYMMDDHHMMSS``, e.g.
 
     ``"20260712121556"``). The main query carries no timezone for this field, so the
-    coordinator separately queries ``wifilocalMonitor:get Date`` once (not every poll)
+    coordinator separately queries ``wifilocalMonitor:get Date`` every few minutes (not every poll)
     for the device's actual UTC offset (its ``timeZMin`` field) and merges it into
     ``raw`` as ``timeZMin`` before calling parse() - see coordinator.py. Falls back to
     Home Assistant's configured timezone if that offset isn't available (e.g. the
