@@ -1014,7 +1014,37 @@ def test_bank_power_is_none_without_bank_current(sample_response: dict[str, Any]
     assert data["bank_power"] is None
 
 
-def test_bank_values_only_on_the_checked_profile() -> None:
+def test_bank_values_match_two_live_fla48460tg2_packs(
+    fla48460tg2_response: dict[str, Any],
+) -> None:
+    # Both packs of one bank while charging, read 7 s apart (issue #50).
+    readings = [
+        FLA48460TG2_PROFILE.parse(
+            {
+                **fla48460tg2_response,
+                "Batt": [[bank_voltage], [bank_current], [None]],
+                "Batsoc": [[1750, 1000, 1000000]],
+                "BattList": [[voltage, 65535], [current, -1]],
+                "BTemp": [[220, 210], [256, 512]],
+                "BtemList": [[*probes, 32767, 32767, 32767, 32767]],
+            }
+        )
+        for voltage, current, probes, bank_voltage, bank_current in (
+            (52130, 56, [220, 220, 220, 220], 52100, 114),
+            (52170, 66, [210, 220, 210, 210], 52200, 121),
+        )
+    ]
+    for data in readings:
+        assert data["bank_pack_count"] == 2
+        assert data["bank_soc"] == 17.5
+        assert data["bank_current"] == pytest.approx(sum(d["current"] for d in readings), abs=1)
+        assert data["bank_temperature_max"] == max(d["temperature_max"] for d in readings)
+        assert data["bank_temperature_min"] == min(d["temperature_min"] for d in readings)
+        for limit in ("charge_current_limit", "discharge_current_limit"):
+            assert data[f"bank_{limit}"] == sum(d[limit] for d in readings)
+
+
+def test_bank_values_only_on_the_checked_profiles() -> None:
     for profile in (*PROFILES, DEFAULT_PROFILE):
         has_bank = any(desc.key.startswith("bank_") for desc in profile.sensors)
-        assert has_bank is (profile is FLB48314TG1H_PROFILE)
+        assert has_bank is (profile in (FLA48460TG2_PROFILE, FLB48314TG1H_PROFILE))

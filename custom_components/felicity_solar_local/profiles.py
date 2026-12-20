@@ -202,7 +202,7 @@ def parse_common(raw: dict[str, Any]) -> dict[str, Any]:
     Primary sensors are sourced from this pack's own per-pack readings (the ``*List``
     fields, ``BLVolCu``, ``BMaxMin``) rather than the ``Batt``/``Batsoc``/``LVolCur``
     bank-level aggregates, which describe all packs in parallel together. Where those have
-    been checked, parse_flb48314tg1h() adds them as separate bank values.
+    been checked, parse_with_bank() adds them as separate bank values.
 
     Temperatures come from the first four ``BtemList`` slots, the pack's own probes, which
     matched the vendor app on every model cross-checked so far. ``BTemp`` is not used here: it
@@ -292,9 +292,11 @@ def _bank_values(raw: dict[str, Any]) -> dict[str, Any]:
     limits were the sum of the packs' own ``BLVolCu`` limits (but for one reading, taken while
     a limit changed), and ``Batt[1][0]`` is the bank's total current, typically within 1 A of
     the sum of the packs' own. Readings taken further apart differ more, as the load changes.
+    Also matched on two packs each of SubType 7353 (discharging) and 7500 (charging, issue #50).
 
     ``Batsoc`` is passed on as reported. It stays close to the average of the packs' own SOCs
-    (75.0 to 75.7 % with the packs at 78/75/75/75 %), but the exact rule isn't known.
+    (75.0 to 75.7 % with the packs at 78/75/75/75 %, 17.5 % with both at 17 %), but the exact
+    rule isn't known.
     """
     pack_count = _path(raw, "BMSpara", 0, 0)
     if type(pack_count) is not int or pack_count < 2:
@@ -317,8 +319,8 @@ def _bank_values(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def parse_flb48314tg1h(raw: dict[str, Any]) -> dict[str, Any]:
-    """parse_common() plus the bank values, which have only been checked on this SubType."""
+def parse_with_bank(raw: dict[str, Any]) -> dict[str, Any]:
+    """parse_common() plus the bank values, for the SubTypes they've been checked on."""
     return {**parse_common(raw), **_bank_values(raw)}
 
 
@@ -674,9 +676,9 @@ FLA48300_PROFILE = BatteryProfile(
     subtype_code=7300,
 )
 
-# Reported in issue #50: a 48 V, 16-cell pack. BTemp[1] reports a fixed 256/257 regardless
-# of the actual temperature (same issue as the FLA24100); the BtemList temperature mapping
-# was cross-checked live against the vendor app and confirmed correct.
+# Reported in issue #50: a 48 V, 16-cell pack. The BtemList temperature mapping was
+# cross-checked live against the vendor app and confirmed correct. The bank values were
+# checked on two packs in parallel, while charging.
 # Known caveat: BatsocList[0][2] (capacity) reads 500000 (500.0 Ah) against the 460 Ah
 # nameplate: the BMS reports the capacity class of its SubType (500 Ah for 7500), not the
 # nameplate rating; see parse_common().
@@ -685,6 +687,8 @@ FLA48460TG2_PROFILE = BatteryProfile(
     confidence="verified",
     type_code=112,
     subtype_code=7500,
+    sensors=_COMMON_SENSORS + _BANK_SENSORS,
+    parse=parse_with_bank,
 )
 
 # The reference model. On firmware M1 203, two packs in one bank both reported BTemp
@@ -696,7 +700,7 @@ FLB48314TG1H_PROFILE = BatteryProfile(
     type_code=112,
     subtype_code=7353,
     sensors=_COMMON_SENSORS + _BANK_SENSORS,
-    parse=parse_flb48314tg1h,
+    parse=parse_with_bank,
 )
 
 # Reported in issue #59 (Felicity LUX-E series): a 48 V/100 Ah, 16-cell pack. BTemp[1]
