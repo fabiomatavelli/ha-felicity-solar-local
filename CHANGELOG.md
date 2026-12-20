@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.15.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.14.0...v1.15.0) (2026-12-20)
+
+
+### Features
+
+* **sensor:** add bank sensors for parallel FLA48460TG2 packs ([#150](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/150)) ([c1f0551](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/c1f055130162f4c33a4be5f6b4078bbf0c9d0314))
+* **sensor:** add bank sensors for parallel FLB48314TG1 packs ([#146](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/146)) ([bfae345](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/bfae345d48e77d6fece1bc936c3e23693d5467dc))
+
 ## [1.14.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.13.0...v1.14.0) (2026-12-19)
 
 
