@@ -5,10 +5,10 @@
 | Name                                                      |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
 |---------------------------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
 | custom\_components/felicity\_solar\_local/\_\_init\_\_.py |       28 |        1 |        0 |        0 |     96% |        67 |
-| custom\_components/felicity\_solar\_local/api.py          |      154 |       13 |       36 |        6 |     89% |172-\>exit, 182, 205, 210-211, 212-\>214, 214-\>exit, 216-217, 263-264, 277-278, 293, 300-301 |
+| custom\_components/felicity\_solar\_local/api.py          |      152 |       13 |       36 |        6 |     89% |170-\>exit, 180, 203, 208-209, 210-\>212, 212-\>exit, 214-215, 261-262, 275-276, 291, 298-299 |
 | custom\_components/felicity\_solar\_local/config\_flow.py |      109 |        3 |       24 |        0 |     98% |     77-79 |
-| custom\_components/felicity\_solar\_local/profiles.py     |      178 |        4 |       44 |        2 |     97% |166-167, 622, 769 |
-| **TOTAL**                                                 |  **695** |   **21** |  **142** |    **8** | **96%** |           |
+| custom\_components/felicity\_solar\_local/profiles.py     |      178 |        4 |       44 |        2 |     97% |168-169, 635, 782 |
+| **TOTAL**                                                 |  **702** |   **21** |  **146** |    **8** | **96%** |           |
 
 6 files skipped due to complete coverage.
 
