@@ -66,8 +66,8 @@ def _device_id(coordinator: FelicityLocalCoordinator) -> str:
     return coordinator.data.data.get("serial_number") or (f"{coordinator.host}:{coordinator.port}")
 
 
-class FelicityBaseSensor(CoordinatorEntity[FelicityLocalCoordinator], SensorEntity):
-    """Shared device info for all sensors of one battery."""
+class FelicityBaseEntity(CoordinatorEntity[FelicityLocalCoordinator]):
+    """Shared device info for all entities of one battery."""
 
     _attr_has_entity_name = True
 
@@ -85,7 +85,7 @@ class FelicityBaseSensor(CoordinatorEntity[FelicityLocalCoordinator], SensorEnti
         )
 
 
-class FelicitySensor(FelicityBaseSensor):
+class FelicitySensor(FelicityBaseEntity, SensorEntity):
     """A single mapped sensor value from the battery's profile."""
 
     def __init__(
@@ -102,7 +102,7 @@ class FelicitySensor(FelicityBaseSensor):
         return self.coordinator.data.data.get(self.entity_description.key)
 
 
-class FelicityRawDataSensor(FelicityBaseSensor):
+class FelicityRawDataSensor(FelicityBaseEntity, SensorEntity):
     """Diagnostic sensor exposing the full raw device payload as attributes.
 
     Ensures no field is ever silently lost, even for fields the active profile doesn't
