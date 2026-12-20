@@ -93,7 +93,7 @@
       },
       "soc": { "name": "Stato di carica" },
       "soh": { "name": "Stato di salute" },
-      "capacity": { "name": "Capacità" },
+      "capacity": { "name": "Capacità segnalata dal BMS" },
       "rated_capacity": { "name": "Capacità nominale" },
       "rated_energy": { "name": "Energia nominale" },
       "cycle_count": { "name": "Numero di cicli" },
