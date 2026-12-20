@@ -97,6 +97,7 @@
       "rated_capacity": { "name": "Rated capacity" },
       "rated_energy": { "name": "Rated energy" },
       "cycle_count": { "name": "Cycle count" },
+      "wifi_signal": { "name": "Wi-Fi signal" },
       "max_cell_voltage": { "name": "Max cell voltage" },
       "min_cell_voltage": { "name": "Min cell voltage" },
       "max_cell_number": { "name": "Max voltage cell number" },

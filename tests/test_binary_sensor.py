@@ -26,7 +26,7 @@ async def _problem_state(hass: HomeAssistant, response: dict[str, Any]) -> State
     entry.add_to_hass(hass)
     with (
         patch(f"{CLIENT}.async_get_data", AsyncMock(return_value=response)),
-        patch(f"{CLIENT}.async_get_timezone_offset_minutes", AsyncMock(return_value=60)),
+        patch(f"{CLIENT}.async_get_date_info", AsyncMock(return_value={"timeZMin": 60})),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

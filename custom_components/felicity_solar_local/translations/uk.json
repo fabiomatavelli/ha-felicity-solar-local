@@ -97,6 +97,7 @@
       "rated_capacity": { "name": "Номінальна ємність" },
       "rated_energy": { "name": "Номінальна енергія" },
       "cycle_count": { "name": "Кількість циклів" },
+      "wifi_signal": { "name": "Сигнал Wi-Fi" },
       "max_cell_voltage": { "name": "Макс. напруга комірки" },
       "min_cell_voltage": { "name": "Мін. напруга комірки" },
       "max_cell_number": { "name": "Номер комірки з макс. напругою" },

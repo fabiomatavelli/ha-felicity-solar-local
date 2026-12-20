@@ -19,9 +19,8 @@ from custom_components.felicity_solar_local.diagnostics import (
 pytestmark = pytest.mark.asyncio
 
 API_PATH = "custom_components.felicity_solar_local.coordinator.FelicityLocalClient.async_get_data"
-TZ_PATH = (
-    "custom_components.felicity_solar_local.coordinator.FelicityLocalClient"
-    ".async_get_timezone_offset_minutes"
+DATE_INFO_PATH = (
+    "custom_components.felicity_solar_local.coordinator.FelicityLocalClient.async_get_date_info"
 )
 
 
@@ -35,7 +34,7 @@ async def _setup_entry(hass: HomeAssistant, sample_response: dict[str, Any]) -> 
 
     with (
         patch(API_PATH, AsyncMock(return_value=sample_response)),
-        patch(TZ_PATH, AsyncMock(return_value=60)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value={"timeZMin": 60})),
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()

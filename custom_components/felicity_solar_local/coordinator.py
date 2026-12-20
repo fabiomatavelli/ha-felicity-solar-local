@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 import urllib.parse
 from dataclasses import dataclass
 from datetime import timedelta
@@ -14,7 +15,13 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import FelicityLocalClient, FelicityLocalError
-from .const import DEFAULT_TIMEOUT, DOMAIN, INVERTER_INTEGRATION_URL, NEW_ISSUE_URL
+from .const import (
+    DATE_QUERY_INTERVAL,
+    DEFAULT_TIMEOUT,
+    DOMAIN,
+    INVERTER_INTEGRATION_URL,
+    NEW_ISSUE_URL,
+)
 from .profiles import BatteryProfile, is_inverter_payload, select_profile
 
 _LOGGER = logging.getLogger(__name__)
@@ -58,9 +65,10 @@ class FelicityLocalCoordinator(DataUpdateCoordinator[FelicityBatteryData]):
         )
         self._invert_current_sign = invert_current_sign
         self._tz_offset_minutes: int | None = None
-        self._tz_offset_fetched = False
-        # Raw "get dev basice infor" payload (firmware versions), fetched once like the
-        # timezone offset; None if the battery didn't answer it.
+        self._rssi: int | None = None
+        self._date_query_due = 0.0
+        # Raw "get dev basice infor" payload (firmware versions), fetched once; None if the
+        # battery didn't answer it.
         self.basic_info: dict[str, Any] | None = None
         self._basic_info_fetched = False
         self._reported_model: tuple[Any, Any] | None = None
@@ -73,18 +81,24 @@ class FelicityLocalCoordinator(DataUpdateCoordinator[FelicityBatteryData]):
                 f"Error communicating with battery at {self.host}:{self.port}: {err}"
             ) from err
 
-        # The device's own UTC offset rarely changes (only across DST transitions), so
-        # this is fetched once per coordinator lifetime rather than every poll - it's a
-        # separate command from the main query above, but reuses the same connection in
+        # A separate command from the main query above, but it reuses the same connection in
         # persistent mode (see api.py) rather than opening a second one.
-        if not self._tz_offset_fetched:
-            self._tz_offset_minutes = await self.client.async_get_timezone_offset_minutes()
-            self._tz_offset_fetched = True
+        if time.monotonic() >= self._date_query_due:
+            date_info = await self.client.async_get_date_info() or {}
+            self._date_query_due = time.monotonic() + DATE_QUERY_INTERVAL
+            # The offset only changes across DST transitions, so a failed query keeps the last
+            # one. An old signal reading would mislead, so that one is dropped.
+            if isinstance(offset := date_info.get("timeZMin"), int):
+                self._tz_offset_minutes = offset
+            rssi = date_info.get("rssi")
+            self._rssi = rssi if isinstance(rssi, int) else None
         if not self._basic_info_fetched:
             self.basic_info = await self.client.async_get_basic_info()
             self._basic_info_fetched = True
         if self._tz_offset_minutes is not None:
             raw = {**raw, "timeZMin": self._tz_offset_minutes}
+        if self._rssi is not None:
+            raw = {**raw, "rssi": self._rssi}
 
         profile = select_profile(raw)
         self._report_model(raw, profile)

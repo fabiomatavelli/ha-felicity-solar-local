@@ -19,6 +19,7 @@ onboard WiFi module using its local TCP/JSON protocol.
 - **All battery data**: voltage, current, power, SOC, SOH, capacity, cycle count (only when the battery's WiFi module firmware reports it), all 16
   individual cell voltages, min/max cell voltage, temperatures, charge/discharge limits,
   heater status (on self-heating models such as the FLB48314TG1-H), fault/warning codes.
+- **Wi-Fi signal**: the battery's signal strength in dBm, to help explain dropouts (disabled by default).
 - **Problem sensor**: turns on when the battery or its BMS reports a fault code, ready to use in a notification automation.
 - **Bank values**: on the FLA48460TG2-EU, FLB48314TG1 and FLB48314TG1-H, packs connected in parallel also report
   the whole bank's SOC, voltage, current, power, temperature range and current limits (disabled
@@ -170,11 +171,11 @@ connection across polls, with OS-level TCP keepalive so a dropped connection is 
 between polls, transparently reconnecting if it goes stale, instead of reconnecting every time.
 
 There's a second command, `wifilocalMonitor:get Date`, which returns the device's UTC offset
-(`timeZMin`, in minutes - both test batteries reported `60`, i.e. UTC+1) alongside its own
-copy of the current time. The main query's own `date` field carries no timezone, so this
-command is queried once per coordinator lifetime (not every poll, since the offset only
-changes across DST transitions) to correctly timezone-localize the **Device timestamp**
-sensor. It's sent over the same connection as the main query when persistent, never a second
+(`timeZMin`, in minutes - both test batteries reported `60`, i.e. UTC+1) and WiFi signal
+(`rssi`, in dBm) alongside its own copy of the current time. The main query's own `date` field
+carries no timezone, so the offset is what correctly timezone-localizes the **Device timestamp**
+sensor, and the signal feeds the **Wi-Fi signal** sensor. It's queried every 5 minutes, not every
+poll. It's sent over the same connection as the main query when persistent, never a second
 concurrent one - the device's embedded TCP stack may only tolerate one client at a time.
 The **Device timestamp** sensor is disabled by default, since its value changes on every poll and would write a new state to the recorder every few seconds; enable it from the entity's settings if you need it.
 
