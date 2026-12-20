@@ -128,7 +128,6 @@
       "bank_temperature_min": { "name": "Temperatura minima del banco" },
       "bank_charge_current_limit": { "name": "Limite corrente di carica del banco" },
       "bank_discharge_current_limit": { "name": "Limite corrente di scarica del banco" },
-      "serial_number": { "name": "Numero di serie" },
       "device_timestamp": { "name": "Ora del dispositivo" },
       "estate": { "name": "Codice stato apparecchiatura" },
       "state": { "name": "Codice stato batteria" },
