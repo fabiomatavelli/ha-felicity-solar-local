@@ -125,7 +125,7 @@ DHCP_INFO = DhcpServiceInfo(
 
 
 @pytest.mark.parametrize(
-    # The second name is what the modules send with WiFi firmware 2.19.
+    # The second name was seen on modules with WiFi firmware 2.19.
     "hostname",
     ["FLS_BL602-abcdef", "Bouffalolab_BL602-abcdef"],
 )
