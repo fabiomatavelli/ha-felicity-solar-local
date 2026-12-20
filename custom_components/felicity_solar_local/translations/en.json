@@ -128,7 +128,6 @@
       "bank_temperature_min": { "name": "Bank min temperature" },
       "bank_charge_current_limit": { "name": "Bank charge current limit" },
       "bank_discharge_current_limit": { "name": "Bank discharge current limit" },
-      "serial_number": { "name": "Serial number" },
       "device_timestamp": { "name": "Device timestamp" },
       "estate": { "name": "Equipment state code" },
       "state": { "name": "Battery state code" },

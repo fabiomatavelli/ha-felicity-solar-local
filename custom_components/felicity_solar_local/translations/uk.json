@@ -128,7 +128,6 @@
       "bank_temperature_min": { "name": "Мін. температура банку" },
       "bank_charge_current_limit": { "name": "Межа струму заряджання банку" },
       "bank_discharge_current_limit": { "name": "Межа струму розряджання банку" },
-      "serial_number": { "name": "Серійний номер" },
       "device_timestamp": { "name": "Позначка часу пристрою" },
       "estate": { "name": "Код стану обладнання" },
       "state": { "name": "Код стану акумулятора" },

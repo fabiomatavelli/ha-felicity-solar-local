@@ -35,6 +35,10 @@ async def async_setup_entry(
     registry = er.async_get(hass)
     device_id = _device_id(coordinator)
 
+    # The serial number was a sensor up to 1.15.0; it's on the device page now.
+    if stale := registry.async_get_entity_id("sensor", DOMAIN, f"{device_id}_serial_number"):
+        registry.async_remove(stale)
+
     entities: list[SensorEntity] = []
     for description in coordinator.data.profile.sensors:
         if (
@@ -82,6 +86,7 @@ class FelicityBaseSensor(CoordinatorEntity[FelicityLocalCoordinator], SensorEnti
             # The exact model from the serial's product code (models.py), else the profile's.
             model=coordinator.data.data.get("model") or coordinator.data.profile.name,
             sw_version=firmware_version(coordinator.basic_info),
+            serial_number=coordinator.data.data.get("serial_number"),
         )
 
 
