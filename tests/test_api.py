@@ -172,14 +172,13 @@ async def test_async_get_data_raises_on_zero_voltage(
 
 
 async def test_async_get_data_accepts_payload_without_pack_voltage(
-    fake_server: _FakeServer, sample_response: dict[str, Any]
+    fake_server: _FakeServer, inverter_type81_response: dict[str, Any]
 ) -> None:
     # Inverters have no BattList; they must still get through to the "not a battery" repair.
-    payload = {k: v for k, v in sample_response.items() if k != "BattList"}
-    port = await fake_server.start(json.dumps(payload).encode())
+    port = await fake_server.start(json.dumps(inverter_type81_response).encode())
 
     client = FelicityLocalClient("127.0.0.1", port, timeout=2.0)
-    assert await client.async_get_data() == payload
+    assert await client.async_get_data() == inverter_type81_response
 
 
 async def test_async_get_data_raises_on_read_timeout(fake_server: _FakeServer) -> None:
