@@ -74,6 +74,7 @@ uses the PR title as the commit message on `main`, so a correctly formatted titl
   on `main` that aggregates unreleased Conventional Commits. Merging that PR bumps
   `manifest.json`'s version, tags the real release, and publishes it - no manual version
   bumping.
+- To add highlights to a release, put them in `.github/highlights/<version>.md`, starting with a `### Highlights` heading. `release-please` rewrites the Release PR's description on every push to `main`, so don't edit it by hand: the workflow adds the file back each time. If the Release PR's version changes, rename the file to match.
 
 ## Pull requests
 
