@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fnmatch import fnmatch
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
@@ -10,6 +11,7 @@ from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
+from homeassistant.loader import async_get_integration
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.felicity_solar_local.api import (
@@ -120,6 +122,17 @@ async def test_user_flow_aborts_on_duplicate(
 DHCP_INFO = DhcpServiceInfo(
     ip="192.168.1.50", hostname="fls_bl602-abcdef", macaddress="aabbccabcdef"
 )
+
+
+@pytest.mark.parametrize(
+    # The second name is what the modules send with WiFi firmware 2.19.
+    "hostname",
+    ["FLS_BL602-abcdef", "Bouffalolab_BL602-abcdef"],
+)
+async def test_manifest_matches_wifi_module_hostnames(hass: HomeAssistant, hostname: str) -> None:
+    matchers = (await async_get_integration(hass, DOMAIN)).dhcp
+    assert matchers is not None
+    assert any(fnmatch(hostname.lower(), matcher["hostname"]) for matcher in matchers)
 
 
 async def test_dhcp_flow_success(hass: HomeAssistant, sample_response: dict[str, Any]) -> None:

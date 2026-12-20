@@ -9,6 +9,9 @@
   "dhcp": [
     {
       "hostname": "fls_bl602-*"
+    },
+    {
+      "hostname": "bouffalolab_bl602-*"
     }
   ],
   "documentation": "https://github.com/fabiomatavelli/ha-felicity-solar-local",
