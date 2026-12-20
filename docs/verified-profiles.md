@@ -14,7 +14,13 @@ The integration ships a copy of the catalog's battery models ([`models.json`](..
 
 ### Temperatures
 
-Temperatures, on every model, come from the pack's own probes (`BtemList`), which matched the vendor app on every model cross-checked so far. The payload's `BTemp` field is a bank-level aggregate instead: `BTemp[0]` is the max/min across all packs in the bank and `BTemp[1]` isn't a temperature at all (it reads as a bogus 25.6 to 76.9 °C), so it isn't used.
+Temperatures, on every model, come from the pack's own probes (`BtemList`), which matched the vendor app on every model cross-checked so far. The payload's `BTemp` field is a bank-level aggregate instead: `BTemp[0]` is the max/min across all packs in the bank and `BTemp[1]` isn't a temperature at all (it reads as a bogus 25.6 to 76.9 °C), so no pack temperature uses it (see [Bank values](#bank-values) for `BTemp[0]`).
+
+### Bank values
+
+Packs connected in parallel each report the whole bank as well as themselves: `Batt` (voltage, current), `Batsoc` (SOC), `LVolCur` (limits), `BTemp[0]` (max/min temperature) and `BMSpara[0][0]` (number of packs). On profiles where they've been checked, these are the `bank_*` sensors. They're only created when the battery reports at least two packs (once created, they stay and read "unknown" while the bank is short a pack), and are disabled by default, since every pack reports the same values: enable them on one pack, or on a second one as a fallback.
+
+Readings from different packs only match if they're taken at the same moment, because the bank current follows the load. The bank SOC stays close to the average of the packs' own SOCs, but the exact rule isn't known, so it's shown as reported.
 
 ### Capacity
 
@@ -60,7 +66,7 @@ Type 112 / SubType 7500. 48 V/460 Ah, 16-cell pack. Reported in [#50](https://gi
 
 Type 112 / SubType 7353. 51.2 V/314 Ah, 16-cell pack. The reference model this integration was built against.
 
-- **Checked:** field names and scaling, live against the same battery's readings from Felicity's cloud API; temperatures, live against the vendor app on two packs; cycle count (sent since its WiFi module went to firmware 2.19), against the vendor app.
+- **Checked:** field names and scaling, live against the same battery's readings from Felicity's cloud API; temperatures, live against the vendor app on two packs; cycle count (sent since its WiFi module went to firmware 2.19), against the vendor app; [bank values](#bank-values), live on a bank of four packs (one FLB48314TG1, three FLB48314TG1-H) against the sum of the packs' own currents and limits, but not against the vendor app.
 - **Caveat:** the `capacity` sensor reads 350 Ah, while the vendor app and nameplate say 314 Ah (see [Capacity](#capacity)).
 
 ### LUX-E-48100LG03

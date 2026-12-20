@@ -172,10 +172,8 @@ def _invert_current_sign(data: dict[str, Any]) -> dict[str, Any]:
     expects (negative while charging, positive while discharging) - see const.py's
     DEFAULT_INVERT_CURRENT_SIGN.
     """
-    current = data.get("current")
-    power = data.get("power")
+    signed_keys = ("current", "power", "bank_current", "bank_power")
     return {
         **data,
-        "current": -current if current is not None else None,
-        "power": -power if power is not None else None,
+        **{key: -data[key] for key in signed_keys if data.get(key) is not None},
     }

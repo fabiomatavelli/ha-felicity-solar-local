@@ -76,9 +76,23 @@ def _raw(data: dict[str, Any], key: str) -> Any:
     return None if value in _SENTINELS else value
 
 
+# Values of the whole parallel bank, as every pack in it reports them (see _bank_values()).
+BANK_KEYS = (
+    "bank_pack_count",
+    "bank_soc",
+    "bank_voltage",
+    "bank_current",
+    "bank_power",
+    "bank_temperature_max",
+    "bank_temperature_min",
+    "bank_charge_current_limit",
+    "bank_discharge_current_limit",
+)
+
 # Sensors backed by a field only some firmware versions send (see parse_common()), by a
-# module slot only some HV stack sizes fill (see parse_lux_y_48100hg01()), or by a catalog
-# match on the serial number (see models.py, and _heating_state()). sensor.py only creates these when the first
+# module slot only some HV stack sizes fill (see parse_lux_y_48100hg01()), by a catalog
+# match on the serial number (see models.py, and _heating_state()), or by a bank of at least
+# two packs (see _bank_values()). sensor.py only creates these when the first
 # reading actually carries a value, rather than leaving an entity stuck at "unknown" forever
 # on a battery that never reports it. Module 1 always exists.
 FIRMWARE_DEPENDENT_SENSORS = frozenset(
@@ -87,6 +101,7 @@ FIRMWARE_DEPENDENT_SENSORS = frozenset(
         "heating_state",
         "rated_capacity",
         "rated_energy",
+        *BANK_KEYS,
         *(f"hv_module_{i}_voltage" for i in range(2, 17)),
     }
 )
@@ -186,13 +201,12 @@ def parse_common(raw: dict[str, Any]) -> dict[str, Any]:
 
     Primary sensors are sourced from this pack's own per-pack readings (the ``*List``
     fields, ``BLVolCu``, ``BMaxMin``) rather than the ``Batt``/``Batsoc``/``LVolCur``
-    bank-level aggregates, whose exact combination semantics (e.g. current doesn't cleanly
-    sum/double the way voltage and static limits do) weren't fully resolved during live
-    validation.
+    bank-level aggregates, which describe all packs in parallel together. Where those have
+    been checked, parse_flb48314tg1h() adds them as separate bank values.
 
     Temperatures come from the first four ``BtemList`` slots, the pack's own probes, which
-    matched the vendor app on every model cross-checked so far. ``BTemp`` is not used: it
-    behaves like another bank-level aggregate. In every capture so far ``BTemp[0]`` holds
+    matched the vendor app on every model cross-checked so far. ``BTemp`` is not used here: it
+    is another bank-level aggregate. In every capture so far ``BTemp[0]`` holds
     the bank's max/min temperature (two packs at 23 and 24 °C both reported ``[240, 230]``),
     and ``BTemp[1]`` is not a temperature at all but where those extremes are (the pack's
     ``modID`` in the high byte, the probe in the low byte, e.g. 512 = pack 2, probe 0),
@@ -265,6 +279,47 @@ def parse_common(raw: dict[str, Any]) -> dict[str, Any]:
         data[f"cell_{i + 1}_voltage"] = _scaled(raw, "BatcelList", 0, i, 1000)
 
     return data
+
+
+def _bank_values(raw: dict[str, Any]) -> dict[str, Any]:
+    """Parse the bank-level aggregates every pack in a parallel bank reports.
+
+    All None unless ``BMSpara[0][0]`` (the app's "Series And Parallel Quantity") says the bank
+    has at least two packs: on a single pack they only repeat the pack's own values.
+
+    Checked on a live bank of four packs (WiFi 2.10), reading all four within a few seconds,
+    30 times over: ``BTemp[0]`` was the highest and lowest of all the packs' own probes, the
+    limits were the sum of the packs' own ``BLVolCu`` limits (but for one reading, taken while
+    a limit changed), and ``Batt[1][0]`` is the bank's total current, typically within 1 A of
+    the sum of the packs' own. Readings taken further apart differ more, as the load changes.
+
+    ``Batsoc`` is passed on as reported. It stays close to the average of the packs' own SOCs
+    (75.0 to 75.7 % with the packs at 78/75/75/75 %), but the exact rule isn't known.
+    """
+    pack_count = _path(raw, "BMSpara", 0, 0)
+    if type(pack_count) is not int or pack_count < 2:
+        return dict.fromkeys(BANK_KEYS)
+
+    voltage = _scaled(raw, "Batt", 0, 0, 1000)
+    current = _scaled(raw, "Batt", 1, 0, 10)
+    return {
+        "bank_pack_count": pack_count,
+        "bank_soc": _scaled(raw, "Batsoc", 0, 0, 100),
+        "bank_voltage": voltage,
+        "bank_current": current,
+        "bank_power": round(voltage * current, 2)
+        if voltage is not None and current is not None
+        else None,
+        "bank_temperature_max": _scaled(raw, "BTemp", 0, 0, 10),
+        "bank_temperature_min": _scaled(raw, "BTemp", 0, 1, 10),
+        "bank_charge_current_limit": _scaled(raw, "LVolCur", 1, 0, 10),
+        "bank_discharge_current_limit": _scaled(raw, "LVolCur", 1, 1, 10),
+    }
+
+
+def parse_flb48314tg1h(raw: dict[str, Any]) -> dict[str, Any]:
+    """parse_common() plus the bank values, which have only been checked on this SubType."""
+    return {**parse_common(raw), **_bank_values(raw)}
 
 
 _DIAGNOSTIC_INT_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
@@ -477,6 +532,75 @@ _COMMON_SENSORS: tuple[SensorEntityDescription, ...] = (
     *_DIAGNOSTIC_INT_SENSORS,
 )
 
+# Disabled by default: every pack in the bank reports the same values, so one of them is
+# enough to enable these on. A second one can serve as a fallback.
+_BANK_SENSORS: tuple[SensorEntityDescription, ...] = (
+    SensorEntityDescription(
+        key="bank_pack_count",
+        translation_key="bank_pack_count",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+    ),
+    SensorEntityDescription(
+        key="bank_soc",
+        translation_key="bank_soc",
+        device_class=SensorDeviceClass.BATTERY,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_registry_enabled_default=False,
+    ),
+    SensorEntityDescription(
+        key="bank_voltage",
+        translation_key="bank_voltage",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        entity_registry_enabled_default=False,
+    ),
+    SensorEntityDescription(
+        key="bank_current",
+        translation_key="bank_current",
+        device_class=SensorDeviceClass.CURRENT,
+        native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        entity_registry_enabled_default=False,
+    ),
+    SensorEntityDescription(
+        key="bank_power",
+        translation_key="bank_power",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        entity_registry_enabled_default=False,
+    ),
+    *(
+        SensorEntityDescription(
+            key=key,
+            translation_key=key,
+            device_class=SensorDeviceClass.TEMPERATURE,
+            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+            state_class=SensorStateClass.MEASUREMENT,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+        )
+        for key in ("bank_temperature_max", "bank_temperature_min")
+    ),
+    *(
+        SensorEntityDescription(
+            key=key,
+            translation_key=key,
+            device_class=SensorDeviceClass.CURRENT,
+            native_unit_of_measurement=UnitOfElectricCurrent.AMPERE,
+            entity_category=EntityCategory.DIAGNOSTIC,
+            entity_registry_enabled_default=False,
+        )
+        for key in ("bank_charge_current_limit", "bank_discharge_current_limit")
+    ),
+)
+
 
 @dataclass(frozen=True)
 class BatteryProfile:
@@ -571,6 +695,8 @@ FLB48314TG1H_PROFILE = BatteryProfile(
     confidence="verified",
     type_code=112,
     subtype_code=7353,
+    sensors=_COMMON_SENSORS + _BANK_SENSORS,
+    parse=parse_flb48314tg1h,
 )
 
 # Reported in issue #59 (Felicity LUX-E series): a 48 V/100 Ah, 16-cell pack. BTemp[1]
