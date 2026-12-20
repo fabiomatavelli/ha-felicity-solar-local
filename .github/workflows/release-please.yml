@@ -16,3 +16,23 @@ jobs:
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      - uses: actions/checkout@v4
+      # release-please rewrites the release PR's body on every push, and that body becomes the
+      # release notes, so the version's highlights are added back each time.
+      - name: Add highlights to the release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh pr list --head release-please--branches--main --state open \
+            --json number,isCrossRepository --jq 'map(select(.isCrossRepository | not))[0].number // empty')
+          [ -n "$pr" ] || exit 0
+          version=$(gh pr view "$pr" --json title --jq '.title | split(" ") | last')
+          highlights=".github/highlights/$version.md"
+          [ -f "$highlights" ] || exit 0
+          gh pr view "$pr" --json body --jq .body > body.md
+          if grep -q '^### Highlights' body.md; then exit 0; fi
+          awk -v file="$highlights" '
+            /^### / && !done { while ((getline line < file) > 0) print line; print "\n"; done = 1 }
+            { print }
+          ' body.md > new-body.md
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$pr" -F body=@new-body.md --silent
