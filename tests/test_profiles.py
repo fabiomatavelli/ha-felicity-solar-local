@@ -1044,7 +1044,45 @@ def test_bank_values_match_two_live_fla48460tg2_packs(
             assert data[f"bank_{limit}"] == sum(d[limit] for d in readings)
 
 
+def test_bank_values_match_four_live_fla48280_eu_packs(fla48300_response: dict[str, Any]) -> None:
+    # All four FLA48280-EU packs of one bank while discharging, read within 0.15 s (issue #132).
+    readings = [
+        FLA48300_PROFILE.parse(
+            {
+                **fla48300_response,
+                "BMSpara": [[4, 30]],
+                "Batt": [[51800], [bank_current], [None]],
+                "Batsoc": [[bank_soc, 1000, 1200000]],
+                "BattList": [[voltage, 65535], [current, -1]],
+                "BatsocList": [[soc, 1000, 300000]],
+                "BTemp": [[170, 160], [512, 256]],
+                "BtemList": [[*probes, 32767, 32767, 32767, 32767]],
+                "LVolCur": [[576, 480], [6000, 6000]],
+                "BLVolCu": [[576, 480], [1500, 1500]],
+            }
+        )
+        for voltage, current, soc, probes, bank_current, bank_soc in (
+            (51810, -345, 3600, [160, 160, 160, 160], -1284, 4020),
+            (51800, -312, 4200, [170, 160, 160, 170], -1286, 4020),
+            (51870, -310, 4300, [170, 170, 170, 170], -1285, 4050),
+            (51900, -319, 4100, [170, 170, 170, 170], -1288, 4020),
+        )
+    ]
+    for data in readings:
+        assert data["bank_pack_count"] == 4
+        assert data["bank_voltage"] == 51.8
+        assert data["bank_current"] == pytest.approx(sum(d["current"] for d in readings), abs=0.3)
+        # Close to the 40.5 % average of the packs' own SOCs.
+        assert data["bank_soc"] == pytest.approx(40.5, abs=0.5)
+        assert data["bank_temperature_max"] == max(d["temperature_max"] for d in readings)
+        assert data["bank_temperature_min"] == min(d["temperature_min"] for d in readings)
+        for limit in ("charge_current_limit", "discharge_current_limit"):
+            assert data[f"bank_{limit}"] == sum(d[limit] for d in readings)
+
+
 def test_bank_values_only_on_the_checked_profiles() -> None:
     for profile in (*PROFILES, DEFAULT_PROFILE):
         has_bank = any(desc.key.startswith("bank_") for desc in profile.sensors)
-        assert has_bank is (profile in (FLA48460TG2_PROFILE, FLB48314TG1H_PROFILE))
+        assert has_bank is (
+            profile in (FLA48300_PROFILE, FLA48460TG2_PROFILE, FLB48314TG1H_PROFILE)
+        )

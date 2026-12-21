@@ -21,7 +21,7 @@ onboard WiFi module using its local TCP/JSON protocol.
   heater status (on self-heating models such as the FLB48314TG1-H), fault/warning codes.
 - **Wi-Fi signal**: the battery's signal strength in dBm, to help explain dropouts (disabled by default).
 - **Problem sensor**: turns on when the battery or its BMS reports a fault code, ready to use in a notification automation.
-- **Bank values**: on the FLA48460TG2-EU, FLB48314TG1 and FLB48314TG1-H, packs connected in parallel also report
+- **Bank values**: on the LUX-Y-48300LG01 (and other SubType 7300 models such as the FLA48280-EU), FLA48460TG2-EU, FLB48314TG1 and FLB48314TG1-H, packs connected in parallel also report
   the whole bank's SOC, voltage, current, power, temperature range and current limits (disabled
   by default - see [Bank values](docs/verified-profiles.md#bank-values)).
 - **Nothing hidden**: an optional diagnostic "Raw data" sensor exposes the complete device
