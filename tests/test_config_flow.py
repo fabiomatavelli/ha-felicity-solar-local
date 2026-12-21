@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Generator
+from datetime import timedelta
 from fnmatch import fnmatch
 from typing import Any
 from unittest.mock import AsyncMock, patch
@@ -37,6 +39,15 @@ API_PATH = "custom_components.felicity_solar_local.config_flow.FelicityLocalClie
 DATE_INFO_PATH = (
     "custom_components.felicity_solar_local.config_flow.FelicityLocalClient.async_get_date_info"
 )
+
+
+@pytest.fixture
+def mock_setup_entry() -> Generator[AsyncMock]:
+    """Keep the reload that follows saved options off the network."""
+    with patch(
+        "custom_components.felicity_solar_local.async_setup_entry", AsyncMock(return_value=True)
+    ) as mock:
+        yield mock
 
 
 async def test_user_flow_success(hass: HomeAssistant, sample_response: dict[str, Any]) -> None:
@@ -203,7 +214,7 @@ async def test_dhcp_flow_adds_mac_to_running_battery(
     assert result["reason"] == "already_configured"
     probe.assert_not_called()
     assert entry.data[CONF_MAC] == MAC
-    # Reloaded by the update listener, so the device has it without a restart.
+    # Reloaded by the flow, so the device has it without a restart.
     (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     assert device.connections == {(dr.CONNECTION_NETWORK_MAC, MAC)}
     assert "has an update listener" not in caplog.text
@@ -433,6 +444,52 @@ async def test_reconfigure_flow_aborts_for_inverter(
     assert entry.data[CONF_HOST] == "192.168.1.50"
 
 
+async def test_changes_to_a_running_battery_reload_it_once(
+    hass: HomeAssistant, sample_response: dict[str, Any], caplog: pytest.LogCaptureFixture
+) -> None:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=sample_response["DevSN"],
+        data={CONF_HOST: "192.168.1.50", CONF_PORT: 53970},
+    )
+    entry.add_to_hass(hass)
+
+    with (
+        patch(API_PATH, AsyncMock(return_value=sample_response)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
+        patch.object(
+            hass.config_entries, "async_unload", wraps=hass.config_entries.async_unload
+        ) as unload,
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        result = await entry.start_reconfigure_flow(hass)
+        await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_HOST: "192.168.1.99", CONF_PORT: 53970}
+        )
+        await hass.async_block_till_done()
+        assert unload.call_count == 1
+        assert entry.runtime_data.host == "192.168.1.99"
+
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {
+                CONF_UPDATE_INTERVAL: 60,
+                CONF_PERSISTENT_CONNECTION: True,
+                CONF_ENABLE_RAW_DATA_SENSOR: False,
+                CONF_INVERT_CURRENT_SIGN: True,
+            },
+        )
+        await hass.async_block_till_done()
+        assert unload.call_count == 2
+        assert entry.runtime_data.update_interval == timedelta(seconds=60)
+
+    assert "has an update listener" not in caplog.text
+
+
+@pytest.mark.usefixtures("mock_setup_entry")
 async def test_options_flow_updates_interval(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -486,6 +543,7 @@ async def test_options_flow_rejects_low_interval_in_one_shot_mode(
     assert result["errors"] == {"base": "interval_too_low_for_one_shot"}
 
 
+@pytest.mark.usefixtures("mock_setup_entry")
 async def test_options_flow_allows_low_interval_when_persistent(
     hass: HomeAssistant,
 ) -> None:
@@ -516,6 +574,7 @@ async def test_options_flow_allows_low_interval_when_persistent(
     }
 
 
+@pytest.mark.usefixtures("mock_setup_entry")
 async def test_options_flow_enables_raw_data_sensor(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -539,6 +598,7 @@ async def test_options_flow_enables_raw_data_sensor(hass: HomeAssistant) -> None
     assert result["data"][CONF_ENABLE_RAW_DATA_SENSOR] is True
 
 
+@pytest.mark.usefixtures("mock_setup_entry")
 async def test_options_flow_disables_invert_current_sign(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(
         domain=DOMAIN,
