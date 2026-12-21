@@ -209,6 +209,33 @@ async def test_dhcp_flow_adds_mac_to_running_battery(
     assert "has an update listener" not in caplog.text
 
 
+async def test_dhcp_flow_keeps_mac_off_battery_that_lost_its_address(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    # Another battery took the address after the entry's last poll.
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=sample_response["DevSN"],
+        data={CONF_HOST: "192.168.1.50", CONF_PORT: 53970},
+    )
+    entry.add_to_hass(hass)
+
+    with (
+        patch(API_PATH, AsyncMock(return_value=sample_response)) as get_data,
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        get_data.return_value = {**sample_response, "DevSN": "another-serial"}
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_DHCP}, data=DHCP_INFO
+        )
+        await hass.async_block_till_done()
+
+    assert result["reason"] == "already_configured"
+    assert CONF_MAC not in entry.data
+
+
 async def test_dhcp_flow_does_not_rediscover_known_host_without_serial(
     hass: HomeAssistant, sample_response: dict[str, Any]
 ) -> None:

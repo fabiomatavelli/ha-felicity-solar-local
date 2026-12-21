@@ -126,7 +126,7 @@ class FelicityLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         # Nothing to learn from DHCP renewals of known batteries.
         self._async_abort_entries_match({CONF_HOST: host, CONF_MAC: mac})
 
-        raw = self._polled_data(host)
+        raw = await self._async_poll_loaded_entry(host)
         if raw is None:
             raw, _ = await self._async_validate(host, DEFAULT_PORT)
         if raw is None:
@@ -151,19 +151,20 @@ class FelicityLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self.context["title_placeholders"] = {"name": self._discovered_title}
         return await self.async_step_discovery_confirm()
 
-    @callback
-    def _polled_data(self, host: str) -> dict[str, Any] | None:
-        """Return the latest snapshot if a loaded entry is already polling this host.
+    async def _async_poll_loaded_entry(self, host: str) -> dict[str, Any] | None:
+        """Get a snapshot through the loaded entry that already polls this host, if any.
 
-        Saves opening a second connection, which the module may not tolerate.
+        Saves opening a second connection, which the module may not tolerate. Polls again
+        because another battery may have taken the address since the last update.
         """
         for entry in self._async_current_entries(include_ignore=False):
             if (
                 entry.data[CONF_HOST] == host
                 and entry.state is config_entries.ConfigEntryState.LOADED
-                and entry.runtime_data.last_update_success
             ):
-                return entry.runtime_data.data.raw
+                await entry.runtime_data.async_refresh()
+                if entry.runtime_data.last_update_success:
+                    return entry.runtime_data.data.raw
         return None
 
     async def async_step_discovery_confirm(
