@@ -4,13 +4,12 @@
 
 | Name                                                      |    Stmts |     Miss |   Branch |   BrPart |   Cover |   Missing |
 |---------------------------------------------------------- | -------: | -------: | -------: | -------: | ------: | --------: |
-| custom\_components/felicity\_solar\_local/\_\_init\_\_.py |       28 |        1 |        0 |        0 |     96% |        67 |
 | custom\_components/felicity\_solar\_local/api.py          |      152 |       13 |       36 |        6 |     89% |170-\>exit, 180, 203, 208-209, 210-\>212, 212-\>exit, 214-215, 261-262, 275-276, 291, 298-299 |
-| custom\_components/felicity\_solar\_local/config\_flow.py |      109 |        3 |       24 |        0 |     98% |     77-79 |
+| custom\_components/felicity\_solar\_local/config\_flow.py |      123 |        3 |       32 |        1 |     97% |80-82, 166-\>160 |
 | custom\_components/felicity\_solar\_local/profiles.py     |      178 |        4 |       44 |        2 |     97% |168-169, 635, 785 |
-| **TOTAL**                                                 |  **702** |   **21** |  **146** |    **8** | **96%** |           |
+| **TOTAL**                                                 |  **718** |   **20** |  **154** |    **9** | **96%** |           |
 
-6 files skipped due to complete coverage.
+7 files skipped due to complete coverage.
 
 
 ## Setup coverage badge
