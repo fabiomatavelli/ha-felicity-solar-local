@@ -65,11 +65,7 @@ uses the PR title as the commit message on `main`, so a correctly formatted titl
 
 ## Release process
 
-- Every push to `main` republishes a single rolling **`edge`** prerelease
-  (`.github/workflows/edge-prerelease.yml`) - the `edge` tag is force-moved to the latest
-  commit and its GitHub Release updated with a fresh zip, so there's always exactly one
-  "latest main" build to install and test via HACS, rather than an ever-growing pile of
-  per-PR tags that outlive their PRs.
+- Every push to `main` that changes `custom_components/felicity_solar_local` publishes a numbered prerelease of the next version, such as `v1.16.0-pre.1` (the `prerelease` job in `.github/workflows/release-please.yml`), to install and test via HACS. Pushes that only touch docs, CI or tests don't.
 - `release-please` (`.github/workflows/release-please.yml`) maintains a standing "Release PR"
   on `main` that aggregates unreleased Conventional Commits. Merging that PR bumps
   `manifest.json`'s version, tags the real release, and publishes it - no manual version
