@@ -136,11 +136,8 @@ class FelicityLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         serial_number = raw.get("DevSN")
         await self.async_set_unique_id(serial_number or f"{host}:{DEFAULT_PORT}")
-        # The module's address comes from DHCP and can change: follow it. A loaded entry
-        # is reloaded by its update listener.
-        self._abort_if_unique_id_configured(
-            updates={CONF_HOST: host, CONF_MAC: mac}, reload_on_update=False
-        )
+        # The module's address comes from DHCP and can change: follow it.
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host, CONF_MAC: mac})
         # Never offer an address in use as a new battery (e.g. one that reports no serial
         # and was set up under another address).
         self._async_abort_entries_match({CONF_HOST: host})
@@ -240,7 +237,7 @@ class FelicityLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return FelicityLocalOptionsFlow()
 
 
-class FelicityLocalOptionsFlow(config_entries.OptionsFlow):
+class FelicityLocalOptionsFlow(config_entries.OptionsFlowWithReload):
     """Handle options for an existing Felicity Solar Local entry."""
 
     async def async_step_init(
