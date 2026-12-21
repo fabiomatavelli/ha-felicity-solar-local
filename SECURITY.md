@@ -14,7 +14,7 @@ Include as much of the following as you can:
 - A description of the issue and its impact.
 - Steps to reproduce it, or a proof of concept.
 
-Don't attach unredacted data from your own installation. The integration's **Download diagnostics** file already redacts the IP address and serial numbers, but double-check anything else you include (logs, raw payloads, screenshots) before sharing it.
+Don't attach unredacted data from your own installation. The integration's **Download diagnostics** file already redacts the IP address, MAC address and serial numbers, but double-check anything else you include (logs, raw payloads, screenshots) before sharing it.
 
 ## What to expect
 

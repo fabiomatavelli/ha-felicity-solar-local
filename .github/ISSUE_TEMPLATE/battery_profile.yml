@@ -8,7 +8,7 @@ body:
       value: |
         Thanks! If the integration is already installed (unrecognized models still load, on a
         generic best-effort profile), the easiest source is its diagnostics - no extra tools
-        needed, and the serial numbers and IP address are already redacted:
+        needed, and the serial numbers, IP address and MAC address are already redacted:
 
         **Settings** > **Devices & services** > **Felicity Solar Local** > the ⋮ menu of the
         battery's entry > **Download diagnostics**, then attach that file under "Raw device

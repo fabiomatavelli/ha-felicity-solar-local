@@ -8,13 +8,18 @@ from typing import Any
 from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import FelicityLocalConfigEntry
-from .const import CONF_ENABLE_RAW_DATA_SENSOR, DEFAULT_ENABLE_RAW_DATA_SENSOR, DOMAIN
+from .const import (
+    CONF_ENABLE_RAW_DATA_SENSOR,
+    CONF_MAC,
+    DEFAULT_ENABLE_RAW_DATA_SENSOR,
+    DOMAIN,
+)
 from .coordinator import FelicityLocalCoordinator
 from .profiles import BANK_KEYS, FIRMWARE_DEPENDENT_SENSORS, firmware_version
 
@@ -82,8 +87,11 @@ class FelicityBaseEntity(CoordinatorEntity[FelicityLocalCoordinator]):
         self._device_id = device_id
         raw = coordinator.data.raw
         type_code, subtype_code = raw.get("Type"), raw.get("SubType")
+        # Only known once Home Assistant has seen the battery through DHCP discovery.
+        mac = coordinator.config_entry.data.get(CONF_MAC)
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, device_id)},
+            connections={(CONNECTION_NETWORK_MAC, mac)} if mac else set(),
             name=f"Felicity Solar Battery {device_id}",
             manufacturer="Felicity Solar",
             # The exact model from the serial's product code (models.py), else the profile's.
