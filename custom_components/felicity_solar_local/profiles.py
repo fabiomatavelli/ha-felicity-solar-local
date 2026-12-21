@@ -297,7 +297,7 @@ def _bank_values(raw: dict[str, Any]) -> dict[str, Any]:
     a limit changed), and ``Batt[1][0]`` is the bank's total current, typically within 1 A of
     the sum of the packs' own. Readings taken further apart differ more, as the load changes.
     Also matched on two packs each of SubType 7353 and 7500 (issue #50), both charging and
-    discharging.
+    discharging, and on four packs of SubType 7300 read within 0.15 s (issue #132).
 
     ``Batsoc`` is passed on as reported. It stays close to the average of the packs' own SOCs
     (75.0 to 75.7 % with the packs at 78/75/75/75 %, 17.5 % with both at 17 %), but the exact
@@ -677,12 +677,15 @@ FLA48171_EU_PROFILE = BatteryProfile(
 # LUX-Y-48300LG01. The field shape/scaling was cross-checked live against the vendor app
 # (including BmsCnt/cycle_count, added above) and confirmed 100% correct. Also seen: the
 # FLA48280-EU (issue #132, 51.2 V/280 Ah), whose payload matched this mapping but wasn't
-# cross-checked against the vendor app; its WiFi module (2.10) didn't send BmsCnt.
+# cross-checked against the vendor app; its WiFi module (2.10) didn't send BmsCnt. The bank
+# values were checked on a bank of four FLA48280-EU packs while discharging (issue #132).
 FLA48300_PROFILE = BatteryProfile(
     name="LUX-Y-48300LG01",
     confidence="verified",
     type_code=112,
     subtype_code=7300,
+    sensors=_COMMON_SENSORS + _BANK_SENSORS,
+    parse=parse_with_bank,
 )
 
 # Reported in issue #50: a 48 V, 16-cell pack. The BtemList temperature mapping was
