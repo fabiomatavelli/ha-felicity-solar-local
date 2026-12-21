@@ -9,6 +9,7 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import selector
+from homeassistant.helpers.device_registry import format_mac
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 
 from .api import (
@@ -21,6 +22,7 @@ from .const import (
     CONF_ENABLE_RAW_DATA_SENSOR,
     CONF_HOST,
     CONF_INVERT_CURRENT_SIGN,
+    CONF_MAC,
     CONF_PERSISTENT_CONNECTION,
     CONF_PORT,
     CONF_UPDATE_INTERVAL,
@@ -53,6 +55,7 @@ class FelicityLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     _discovered_host: str
+    _discovered_mac: str
     _discovered_title: str
 
     async def _async_validate(
@@ -119,11 +122,13 @@ class FelicityLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> config_entries.ConfigFlowResult:
         """Handle a battery WiFi module found by its DHCP hostname."""
         host = discovery_info.ip
-        # Skip the TCP probe for addresses already in use, so DHCP renewals of
-        # known batteries don't open a second connection to their module.
-        self._async_abort_entries_match({CONF_HOST: host})
+        mac = format_mac(discovery_info.macaddress)
+        # Nothing to learn from DHCP renewals of known batteries.
+        self._async_abort_entries_match({CONF_HOST: host, CONF_MAC: mac})
 
-        raw, _ = await self._async_validate(host, DEFAULT_PORT)
+        raw = await self._async_poll_loaded_entry(host)
+        if raw is None:
+            raw, _ = await self._async_validate(host, DEFAULT_PORT)
         if raw is None:
             return self.async_abort(reason="cannot_connect")
         if is_inverter_payload(raw):
@@ -131,13 +136,36 @@ class FelicityLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         serial_number = raw.get("DevSN")
         await self.async_set_unique_id(serial_number or f"{host}:{DEFAULT_PORT}")
-        # The module's address comes from DHCP and can change: follow it.
-        self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+        # The module's address comes from DHCP and can change: follow it. A loaded entry
+        # is reloaded by its update listener.
+        self._abort_if_unique_id_configured(
+            updates={CONF_HOST: host, CONF_MAC: mac}, reload_on_update=False
+        )
+        # Never offer an address in use as a new battery (e.g. one that reports no serial
+        # and was set up under another address).
+        self._async_abort_entries_match({CONF_HOST: host})
 
         self._discovered_host = host
+        self._discovered_mac = mac
         self._discovered_title = f"Felicity Solar Battery {serial_number or host}"
         self.context["title_placeholders"] = {"name": self._discovered_title}
         return await self.async_step_discovery_confirm()
+
+    async def _async_poll_loaded_entry(self, host: str) -> dict[str, Any] | None:
+        """Get a snapshot through the loaded entry that already polls this host, if any.
+
+        Saves opening a second connection, which the module may not tolerate. Polls again
+        because another battery may have taken the address since the last update.
+        """
+        for entry in self._async_current_entries(include_ignore=False):
+            if (
+                entry.data[CONF_HOST] == host
+                and entry.state is config_entries.ConfigEntryState.LOADED
+            ):
+                await entry.runtime_data.async_refresh()
+                if entry.runtime_data.last_update_success:
+                    return entry.runtime_data.data.raw
+        return None
 
     async def async_step_discovery_confirm(
         self, user_input: dict[str, Any] | None = None
@@ -146,7 +174,11 @@ class FelicityLocalConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             return self.async_create_entry(
                 title=self._discovered_title,
-                data={CONF_HOST: self._discovered_host, CONF_PORT: DEFAULT_PORT},
+                data={
+                    CONF_HOST: self._discovered_host,
+                    CONF_PORT: DEFAULT_PORT,
+                    CONF_MAC: self._discovered_mac,
+                },
             )
 
         self._set_confirm_only()

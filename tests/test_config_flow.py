@@ -10,6 +10,7 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.loader import async_get_integration
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -23,6 +24,7 @@ from custom_components.felicity_solar_local.const import (
     CONF_ENABLE_RAW_DATA_SENSOR,
     CONF_HOST,
     CONF_INVERT_CURRENT_SIGN,
+    CONF_MAC,
     CONF_PERSISTENT_CONNECTION,
     CONF_PORT,
     CONF_UPDATE_INTERVAL,
@@ -121,6 +123,7 @@ async def test_user_flow_aborts_on_duplicate(
 DHCP_INFO = DhcpServiceInfo(
     ip="192.168.1.50", hostname="fls_bl602-abcdef", macaddress="aabbccabcdef"
 )
+MAC = "aa:bb:cc:ab:cd:ef"
 
 
 @pytest.mark.parametrize(
@@ -147,7 +150,7 @@ async def test_dhcp_flow_success(hass: HomeAssistant, sample_response: dict[str,
         result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"] == {CONF_HOST: "192.168.1.50", CONF_PORT: 53970}
+    assert result["data"] == {CONF_HOST: "192.168.1.50", CONF_PORT: 53970, CONF_MAC: MAC}
     assert result["result"].unique_id == sample_response["DevSN"]
 
 
@@ -168,13 +171,95 @@ async def test_dhcp_flow_updates_host_of_known_battery(
 
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
-    assert existing.data[CONF_HOST] == "192.168.1.50"
+    assert existing.data == {CONF_HOST: "192.168.1.50", CONF_PORT: 53970, CONF_MAC: MAC}
 
 
-async def test_dhcp_flow_skips_probe_for_known_host(hass: HomeAssistant) -> None:
-    MockConfigEntry(domain=DOMAIN, data={CONF_HOST: "192.168.1.50", CONF_PORT: 53970}).add_to_hass(
-        hass
+async def test_dhcp_flow_adds_mac_to_running_battery(
+    hass: HomeAssistant, sample_response: dict[str, Any], caplog: pytest.LogCaptureFixture
+) -> None:
+    # Set up by IP, so without a MAC. The running coordinator already knows which battery
+    # answers there: no second connection may be opened to find out.
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=sample_response["DevSN"],
+        data={CONF_HOST: "192.168.1.50", CONF_PORT: 53970},
     )
+    entry.add_to_hass(hass)
+
+    with (
+        patch(API_PATH, AsyncMock(return_value=sample_response)),
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
+        patch(
+            "custom_components.felicity_solar_local.config_flow.FelicityLocalConfigFlow._async_validate"
+        ) as probe,
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_DHCP}, data=DHCP_INFO
+        )
+        await hass.async_block_till_done()
+
+    assert result["reason"] == "already_configured"
+    probe.assert_not_called()
+    assert entry.data[CONF_MAC] == MAC
+    # Reloaded by the update listener, so the device has it without a restart.
+    (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert device.connections == {(dr.CONNECTION_NETWORK_MAC, MAC)}
+    assert "has an update listener" not in caplog.text
+
+
+async def test_dhcp_flow_keeps_mac_off_battery_that_lost_its_address(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    # Another battery took the address after the entry's last poll.
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id=sample_response["DevSN"],
+        data={CONF_HOST: "192.168.1.50", CONF_PORT: 53970},
+    )
+    entry.add_to_hass(hass)
+
+    with (
+        patch(API_PATH, AsyncMock(return_value=sample_response)) as get_data,
+        patch(DATE_INFO_PATH, AsyncMock(return_value=None)),
+    ):
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        get_data.return_value = {**sample_response, "DevSN": "another-serial"}
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_DHCP}, data=DHCP_INFO
+        )
+        await hass.async_block_till_done()
+
+    assert result["reason"] == "already_configured"
+    assert CONF_MAC not in entry.data
+
+
+async def test_dhcp_flow_does_not_rediscover_known_host_without_serial(
+    hass: HomeAssistant, sample_response: dict[str, Any]
+) -> None:
+    # Moved to this address by a reconfigure, so its unique ID still has the old one.
+    no_serial = {k: v for k, v in sample_response.items() if k != "DevSN"}
+    MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="192.168.1.99:53970",
+        data={CONF_HOST: "192.168.1.50", CONF_PORT: 53970},
+    ).add_to_hass(hass)
+
+    with patch(API_PATH, AsyncMock(return_value=no_serial)):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_DHCP}, data=DHCP_INFO
+        )
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "already_configured"
+
+
+async def test_dhcp_flow_skips_probe_for_known_host_and_mac(hass: HomeAssistant) -> None:
+    MockConfigEntry(
+        domain=DOMAIN, data={CONF_HOST: "192.168.1.50", CONF_PORT: 53970, CONF_MAC: MAC}
+    ).add_to_hass(hass)
 
     with patch(API_PATH, AsyncMock()) as get_data:
         result = await hass.config_entries.flow.async_init(

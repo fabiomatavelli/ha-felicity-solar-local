@@ -8,7 +8,7 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from . import FelicityLocalConfigEntry
-from .const import CONF_HOST
+from .const import CONF_HOST, CONF_MAC
 from .models import CATALOG_VERSION, lookup_model
 from .profiles import firmware_version
 
@@ -16,7 +16,7 @@ from .profiles import firmware_version
 # query can carry (issue #64); "serial_number" is the parsed alias
 # profiles.parse_common() derives from "DevSN". Diagnostics get pasted into public
 # issue threads, so every spelling of the serial has to be covered.
-TO_REDACT = {CONF_HOST, "DevSN", "wifiSN", "InvSN", "serial_number"}
+TO_REDACT = {CONF_HOST, CONF_MAC, "DevSN", "wifiSN", "InvSN", "serial_number"}
 
 
 async def async_get_config_entry_diagnostics(

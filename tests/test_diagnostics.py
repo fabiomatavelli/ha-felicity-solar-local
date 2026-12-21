@@ -11,7 +11,7 @@ from homeassistant.components.diagnostics import REDACTED
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.felicity_solar_local.const import CONF_HOST, CONF_PORT, DOMAIN
+from custom_components.felicity_solar_local.const import CONF_HOST, CONF_MAC, CONF_PORT, DOMAIN
 from custom_components.felicity_solar_local.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -28,7 +28,7 @@ async def _setup_entry(hass: HomeAssistant, sample_response: dict[str, Any]) -> 
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id=sample_response["DevSN"],
-        data={CONF_HOST: "192.168.1.50", CONF_PORT: 53970},
+        data={CONF_HOST: "192.168.1.50", CONF_PORT: 53970, CONF_MAC: "aa:bb:cc:ab:cd:ef"},
     )
     entry.add_to_hass(hass)
 
@@ -56,7 +56,7 @@ async def test_diagnostics_redacts_serial_in_every_section(
     assert serial not in str(diagnostics)
 
 
-async def test_diagnostics_redacts_host(
+async def test_diagnostics_redacts_host_and_mac(
     hass: HomeAssistant, sample_response: dict[str, Any]
 ) -> None:
     entry = await _setup_entry(hass, sample_response)
@@ -65,6 +65,8 @@ async def test_diagnostics_redacts_host(
 
     assert diagnostics["entry_data"][CONF_HOST] == REDACTED
     assert "192.168.1.50" not in str(diagnostics)
+    assert diagnostics["entry_data"][CONF_MAC] == REDACTED
+    assert "aa:bb:cc:ab:cd:ef" not in str(diagnostics)
 
 
 async def test_diagnostics_keeps_non_sensitive_readings(
