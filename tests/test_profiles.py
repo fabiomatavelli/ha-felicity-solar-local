@@ -701,39 +701,41 @@ def test_lux_x_96050hg01_matches_vendor_app(lux_x_96050hg01_response: dict[str, 
 def test_select_profile_matches_flh48100ug2(flh48100ug2_response: dict[str, Any]) -> None:
     profile = select_profile(flh48100ug2_response)
     assert profile is FLH48100UG2_PROFILE
-    assert profile.confidence == "best_effort"
+    assert profile.confidence == "verified"
     assert profile.sensors == FLH48100UG1_PROFILE.sensors
 
 
-def test_flh48100ug2_decodes_hv_layout(flh48100ug2_response: dict[str, Any]) -> None:
+def test_flh48100ug2_matches_vendor_app(flh48100ug2_response: dict[str, Any]) -> None:
     data = FLH48100UG2_PROFILE.parse(flh48100ug2_response)
-    assert data["voltage"] == 325.1
-    assert data["current"] == 9.3
+    assert data["voltage"] == 323.9
+    assert data["current"] == 6.7
+    assert data["power"] == 2170.13  # app: 2170.13 W
     assert data["charging_state"] == "charging"
-    assert data["soc"] == 20.0
+    assert data["soc"] == 29.0  # app: 28 %, aggregated with a delay
     assert data["soh"] == 97.0
     assert data["capacity"] == 100.0
-    # BtemList holds unrelated fields; BTemp[0] is the bank max/min, BTemp[1] = [1, 1026].
+    # BtemList holds unrelated fields; BTemp[0] is the bank max/min, BTemp[1] = [257, 1281].
     assert data["temperature_1"] is None
-    assert (data["temperature_max"], data["temperature_min"]) == (10.0, 9.0)
-    assert (data["temperature_max_module"], data["temperature_max_probe"]) == (1, 2)
-    assert (data["temperature_min_module"], data["temperature_min_probe"]) == (5, 3)
-    # BMaxMin[1] = [1292, 523]: module 6 cell 13 and module 3 cell 12.
-    assert (data["max_cell_voltage"], data["min_cell_voltage"]) == (3.395, 3.378)
-    assert (data["max_cell_module"], data["max_cell_index"]) == (6, 13)
-    assert (data["min_cell_module"], data["min_cell_index"]) == (3, 12)
-    assert (data["max_cell_number"], data["min_cell_number"]) == (93, 44)
-    # 6 modules (BMSpara[0][0]); the slots past them stay missing rather than 0 V.
+    assert (data["temperature_max"], data["temperature_min"]) == (11.0, 9.0)
+    # The app shows "2-2" and "6-2".
+    assert (data["temperature_max_module"], data["temperature_max_probe"]) == (2, 2)
+    assert (data["temperature_min_module"], data["temperature_min_probe"]) == (6, 2)
+    # BMaxMin[1] = [1288, 258]: the app shows "2-3" for the min; its max ("6-13") lagged.
+    assert (data["max_cell_voltage"], data["min_cell_voltage"]) == (3.379, 3.374)
+    assert (data["max_cell_module"], data["max_cell_index"]) == (6, 9)
+    assert (data["min_cell_module"], data["min_cell_index"]) == (2, 3)
+    assert (data["max_cell_number"], data["min_cell_number"]) == (89, 19)
+    # 6 modules (BMSpara[0][0], app: 6); the slots past them stay missing rather than 0 V.
     assert [data[f"hv_module_{i}_voltage"] for i in range(1, 7)] == [
-        54.12,
-        54.01,
-        53.94,
-        54.15,
-        54.08,
-        54.12,
+        53.9,
+        53.86,
+        53.84,
+        53.91,
+        53.86,
+        53.89,
     ]
     assert data["hv_module_7_voltage"] is None
-    assert data["cell_6_voltage"] == 3.386
+    assert data["cell_6_voltage"] == 3.375
     assert data["charge_voltage_limit"] == 355.2
     assert data["discharge_voltage_limit"] == 259.2
     assert data["charge_current_limit"] is None

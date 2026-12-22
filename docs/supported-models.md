@@ -217,7 +217,7 @@ Profile: [FLH48100UG2](verified-profiles.md#flh48100ug2)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
-| FLH48100UCG2 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
+| FLH48100UCG2 | 100 Ah | 5.12 kWh | ✅ Verified |
 | FLH48100UMG2 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
 
 ## Untested models

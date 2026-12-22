@@ -80,11 +80,11 @@ Type 112 / SubType 7353. 51.2 V/314 Ah, 16-cell pack. The reference model this i
 
 ### FLH48100UG2
 
-⚠️ Best effort. Type 119 / SubType 202. High-voltage stack of FLH48100UMG2 modules (51.2 V/100 Ah, 16 cells each), reported in [#168](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/168). The battery identifies as its FLH48100UCG2 control module.
+Type 119 / SubType 202. High-voltage stack of FLH48100UMG2 modules (51.2 V/100 Ah, 16 cells each), reported in [#168](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/168). The battery identifies as its FLH48100UCG2 control module.
 
-- **Tested as:** a 6-module (96-cell) stack, ~325 V while charging.
-- **Checked:** the payload has the same layout as the [FLH48100UG1](#flh48100ug1): 6 module voltages that add up to the bank voltage, and cell-voltage and temperature extrema whose packed positions decode to valid modules, cells and probes. Nothing has been compared with the vendor app yet.
-- **Caveats:** the same as the FLH48100UG1, whose sensors and limits it shares: the 16 cell voltages are Module 1's only, individual temperature probes are hidden, and current limits are suppressed.
+- **Tested as:** a 6-module (96-cell) stack, 307.2 V/100 Ah (30.72 kWh).
+- **Checked:** voltage, current, power, capacity, bank temperature extrema with their module/probe positions, the min cell voltage and its position, the 6 module voltages, the module count and voltage limits, against the vendor app. The app's SOC (1 % lower) and max-cell position lagged the payload, because the app aggregates its data with a delay.
+- **Caveats:** it has the same payload layout as the [FLH48100UG1](#flh48100ug1), so it shares its sensors and limits. It's **not** a complete cell readout: the 16 cell voltages are Module 1's only, individual temperature probes are hidden, and current limits are suppressed (100 A in the app).
 
 ### LUX-E-48100LG03
 

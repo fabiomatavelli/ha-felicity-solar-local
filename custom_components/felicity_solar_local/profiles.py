@@ -950,12 +950,14 @@ LUX_X_96050HG01_PROFILE = BatteryProfile(
 # Reported in issue #168: an FLH48100UG2 HV stack (Type=119, SubType=202) behind its
 # FLH48100UCG2 control module (DevSN prefix 1403048100), with the same payload layout as the
 # FLH48100UG1, so it reuses that parser and sensors. The BMS reports 6 modules of 16 cells
-# (BMSpara[0][0] = 6, 6 non-zero BatcelList[0] slots at ~54 V each) for a ~307 V/100 Ah stack.
-# Module voltages, BMaxMin and BTemp positions decode to valid modules and cells, but nothing
-# was cross-checked against the vendor app yet, so it stays best-effort.
+# (BMSpara[0][0] = 6, 6 non-zero BatcelList[0] slots at ~54 V each) for a 307.2 V/100 Ah,
+# 30.72 kWh stack. Voltage, current, capacity, BTemp extrema and positions, min cell and position,
+# module voltages and voltage limits were cross-checked against the vendor app. Its SOC (1 %
+# lower) and max-cell position (module 6 cell 13 vs cell 9) lagged the payload, as the app
+# aggregates them with a delay. Its 100 A current limits matched the app but stay suppressed.
 FLH48100UG2_PROFILE = BatteryProfile(
     name="FLH48100UG2",
-    confidence="best_effort",
+    confidence="verified",
     type_code=119,
     subtype_code=202,
     sensors=FLH48100UG1_PROFILE.sensors,
