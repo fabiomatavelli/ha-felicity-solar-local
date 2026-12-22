@@ -16,6 +16,7 @@ from custom_components.felicity_solar_local.profiles import (
     FLA48300_PROFILE,
     FLA48460TG2_PROFILE,
     FLB48314TG1H_PROFILE,
+    FLH48100UG1_PROFILE,
     FLH48100UG2_PROFILE,
     LUX_E_48100LG03_PROFILE,
     LUX_E_48250LG03_PROFILE,
@@ -598,6 +599,7 @@ def test_is_inverter_payload_detects_type81_inverter(
         "fla48171_eu_response",
         "fla48300_response",
         "fla48460tg2_response",
+        "flh48100ug1_response",
         "flh48100ug2_response",
         "lux_e_48100lg03_response",
         "lux_e_48250lg03_response",
@@ -700,7 +702,7 @@ def test_select_profile_matches_flh48100ug2(flh48100ug2_response: dict[str, Any]
     profile = select_profile(flh48100ug2_response)
     assert profile is FLH48100UG2_PROFILE
     assert profile.confidence == "best_effort"
-    assert profile.sensors == LUX_Y_48100HG01_PROFILE.sensors
+    assert profile.sensors == FLH48100UG1_PROFILE.sensors
 
 
 def test_flh48100ug2_decodes_hv_layout(flh48100ug2_response: dict[str, Any]) -> None:
@@ -739,14 +741,52 @@ def test_flh48100ug2_decodes_hv_layout(flh48100ug2_response: dict[str, Any]) -> 
     assert data["model"] is None
 
 
-# --- Felicity LUX-Y-48100HG01 high-voltage stack, Type 119 / SubType 201 ---
+# --- Felicity LUX-Y-48100HG01 high-voltage stack, Type 119 / SubType 200 (issue #167) ---
 
 
-def test_hv_profile_selection_and_real_fixture(lux_y_48100hg01_response: dict[str, Any]) -> None:
-    raw = lux_y_48100hg01_response
+def test_select_profile_matches_lux_y_48100hg01(lux_y_48100hg01_response: dict[str, Any]) -> None:
+    profile = select_profile(lux_y_48100hg01_response)
+    assert profile is LUX_Y_48100HG01_PROFILE
+    assert profile.name == "LUX-Y-48100HG01"
+    assert profile.confidence == "verified"
+    assert profile.sensors == FLH48100UG1_PROFILE.sensors
+
+
+def test_lux_y_48100hg01_matches_vendor_app(lux_y_48100hg01_response: dict[str, Any]) -> None:
+    data = LUX_Y_48100HG01_PROFILE.parse(lux_y_48100hg01_response)
+    assert data["voltage"] == 641.3  # app: 641 V
+    assert data["current"] == 1.1  # app: 0.8 A a few seconds earlier, both charging
+    assert data["charging_state"] == "charging"
+    assert data["soc"] == 62.0
+    assert data["capacity"] == 100.0
+    # BTemp[1] = [3, 2561]: the app shows "1-4" and "11-2".
+    assert data["temperature_1"] is None
+    assert (data["temperature_max"], data["temperature_min"]) == (22.0, 19.0)
+    assert (data["temperature_max_module"], data["temperature_max_probe"]) == (1, 4)
+    assert (data["temperature_min_module"], data["temperature_min_probe"]) == (11, 2)
+    # BMaxMin[1] = [2572, 1026]: the app shows "11-13" and "5-3".
+    assert (data["max_cell_voltage"], data["min_cell_voltage"]) == (3.352, 3.32)
+    assert (data["max_cell_module"], data["max_cell_index"]) == (11, 13)
+    assert (data["min_cell_module"], data["min_cell_index"]) == (5, 3)
+    # 12 modules (BMSpara[0][0], app: 12); module 5 is the lowest, as in the app (52.98 V).
+    assert data["hv_module_1_voltage"] == 53.34
+    assert data["hv_module_5_voltage"] == 53.0
+    assert data["hv_module_12_voltage"] == 53.43
+    assert data["hv_module_13_voltage"] is None
+    assert data["charge_voltage_limit"] == 710.4
+    assert data["discharge_voltage_limit"] == 518.4
+    # 1000110034 is the LUX-Y-48100HCG01 control module's code, not the stack's model.
+    assert data["model"] is None
+
+
+# --- Felicity FLH48100UG1 high-voltage stack, Type 119 / SubType 201 (PR #108) ---
+
+
+def test_hv_profile_selection_and_real_fixture(flh48100ug1_response: dict[str, Any]) -> None:
+    raw = flh48100ug1_response
     assert (raw["Type"], raw["SubType"]) == (119, 201)
-    assert select_profile(raw) is LUX_Y_48100HG01_PROFILE
-    data = LUX_Y_48100HG01_PROFILE.parse(raw)
+    assert select_profile(raw) is FLH48100UG1_PROFILE
+    data = FLH48100UG1_PROFILE.parse(raw)
     assert [data[f"hv_module_{i}_voltage"] for i in range(1, 6)] == [
         52.2,
         52.05,
@@ -771,7 +811,7 @@ def test_hv_profile_selection_and_real_fixture(lux_y_48100hg01_response: dict[st
 
 
 def test_hv_cell_module_1_naming_and_sensor_keys() -> None:
-    descriptions = {x.key: x for x in LUX_Y_48100HG01_PROFILE.sensors}
+    descriptions = {x.key: x for x in FLH48100UG1_PROFILE.sensors}
     assert descriptions["cell_1_voltage"].translation_key == "module_1_cell_voltage"
     assert descriptions["cell_16_voltage"].translation_key == "module_1_cell_voltage"
     assert descriptions["hv_module_5_voltage"].translation_key == "hv_module_voltage"
@@ -805,13 +845,13 @@ def test_hv_cell_module_1_naming_and_sensor_keys() -> None:
     )
 
 
-def test_hv_outliers_remain_visible(lux_y_48100hg01_response: dict[str, Any]) -> None:
-    raw = lux_y_48100hg01_response
+def test_hv_outliers_remain_visible(flh48100ug1_response: dict[str, Any]) -> None:
+    raw = flh48100ug1_response
     raw["BTemp"] = [[650, -210], [1, 769]]
     raw["BMaxMin"] = [[3750, 2400], [12, 257]]
     raw["BatcelList"][0][0] = 6500
     raw["BatcelList"][1][0] = 3750
-    data = LUX_Y_48100HG01_PROFILE.parse(raw)
+    data = FLH48100UG1_PROFILE.parse(raw)
     assert data["temperature_max"] == 65.0
     assert data["temperature_min"] == -21.0
     assert data["max_cell_voltage"] == 3.75
@@ -823,14 +863,14 @@ def test_hv_outliers_remain_visible(lux_y_48100hg01_response: dict[str, Any]) ->
 
 
 def test_hv_sentinels_and_invalid_positions_are_ignored(
-    lux_y_48100hg01_response: dict[str, Any],
+    flh48100ug1_response: dict[str, Any],
 ) -> None:
-    raw = lux_y_48100hg01_response
+    raw = flh48100ug1_response
     raw["BTemp"] = [[65535, 110], [1, 1028]]
     raw["BatcelList"][0][0] = 65535
     raw["BatcelList"][1][0] = 65535
     raw["BMaxMin"] = [[65535, 3200], [12, 1280]]
-    data = LUX_Y_48100HG01_PROFILE.parse(raw)
+    data = FLH48100UG1_PROFILE.parse(raw)
     assert data["temperature_max"] is None
     assert data["temperature_min"] == 11.0
     assert data["temperature_min_module"] is None
@@ -844,22 +884,22 @@ def test_hv_sentinels_and_invalid_positions_are_ignored(
     assert data["min_cell_number"] is None
 
 
-def test_hv_rejects_other_model(lux_y_48100hg01_response: dict[str, Any]) -> None:
-    raw = {**lux_y_48100hg01_response, "Type": 112}
+def test_hv_rejects_other_model(flh48100ug1_response: dict[str, Any]) -> None:
+    raw = {**flh48100ug1_response, "Type": 112}
     with pytest.raises(ValueError, match="119"):
-        LUX_Y_48100HG01_PROFILE.parse(raw)
-    raw = {**lux_y_48100hg01_response, "SubType": 7353}
+        FLH48100UG1_PROFILE.parse(raw)
+    raw = {**flh48100ug1_response, "SubType": 7353}
     with pytest.raises(ValueError, match="119"):
-        LUX_Y_48100HG01_PROFILE.parse(raw)
+        FLH48100UG1_PROFILE.parse(raw)
 
 
 def test_hv_temperature_position_codes_confirmed_in_shine(
-    lux_y_48100hg01_response: dict[str, Any],
+    flh48100ug1_response: dict[str, Any],
 ) -> None:
     """Real-time BTemp=13/11 C and 1/769 confirmed in Shine on 2026-11-13."""
-    raw = lux_y_48100hg01_response
+    raw = flh48100ug1_response
     raw["BTemp"] = [[130, 110], [1, 769]]
-    data = LUX_Y_48100HG01_PROFILE.parse(raw)
+    data = FLH48100UG1_PROFILE.parse(raw)
     assert data["temperature_max"] == 13.0
     assert data["temperature_min"] == 11.0
     assert (data["temperature_max_module"], data["temperature_max_probe"]) == (1, 2)
@@ -867,15 +907,15 @@ def test_hv_temperature_position_codes_confirmed_in_shine(
 
 
 def test_hv_module_count_follows_bmspara_on_larger_stack(
-    lux_y_48100hg01_response: dict[str, Any],
+    flh48100ug1_response: dict[str, Any],
 ) -> None:
     """An 8-module stack: BMSpara[0][0]=8 unlocks modules 6-8 and positions past module 5."""
-    raw = lux_y_48100hg01_response
+    raw = flh48100ug1_response
     raw["BMSpara"] = [[8, 255]]
     raw["BatcelList"][0][5:8] = [5210, 5215, 5225]
     raw["BMaxMin"] = [[3280, 3260], [7 * 256 + 3, 5 * 256]]
     raw["BTemp"] = [[140, 110], [6 * 256 + 1, 1]]
-    data = LUX_Y_48100HG01_PROFILE.parse(raw)
+    data = FLH48100UG1_PROFILE.parse(raw)
     assert [data[f"hv_module_{i}_voltage"] for i in range(1, 9)] == [
         52.2,
         52.05,
@@ -894,14 +934,14 @@ def test_hv_module_count_follows_bmspara_on_larger_stack(
 
 
 def test_hv_module_count_follows_bmspara_on_smaller_stack(
-    lux_y_48100hg01_response: dict[str, Any],
+    flh48100ug1_response: dict[str, Any],
 ) -> None:
     """A 4-module stack: slot 5 reads 0 and is reported as missing, not 0 V."""
-    raw = lux_y_48100hg01_response
+    raw = flh48100ug1_response
     raw["BMSpara"] = [[4, 15]]
     raw["BatcelList"][0][4] = 0
     raw["BMaxMin"] = [[3273, 3263], [4 * 256 + 2, 257]]
-    data = LUX_Y_48100HG01_PROFILE.parse(raw)
+    data = FLH48100UG1_PROFILE.parse(raw)
     assert data["hv_module_4_voltage"] == 52.05
     assert data["hv_module_5_voltage"] is None
     assert data["max_cell_module"] is None
@@ -911,16 +951,16 @@ def test_hv_module_count_follows_bmspara_on_smaller_stack(
 
 @pytest.mark.parametrize("bmspara", [None, [[0, 0]], [[17, 0]], [[65535, 0]]])
 def test_hv_module_count_falls_back_to_five(
-    lux_y_48100hg01_response: dict[str, Any], bmspara: Any
+    flh48100ug1_response: dict[str, Any], bmspara: Any
 ) -> None:
-    raw = lux_y_48100hg01_response
+    raw = flh48100ug1_response
     if bmspara is None:
         del raw["BMSpara"]
     else:
         raw["BMSpara"] = bmspara
     raw["BatcelList"][0][5] = 5210
     raw["BMaxMin"] = [[3273, 3263], [5 * 256, 4 * 256]]
-    data = LUX_Y_48100HG01_PROFILE.parse(raw)
+    data = FLH48100UG1_PROFILE.parse(raw)
     assert data["hv_module_5_voltage"] == 52.2
     assert data["hv_module_6_voltage"] is None
     assert data["max_cell_module"] is None
@@ -953,9 +993,9 @@ def test_parse_common_names_the_model_within_a_shared_subtype(
     assert data["capacity"] == 300.0
 
 
-def test_hv_stack_skips_catalog_model(lux_y_48100hg01_response: dict[str, Any]) -> None:
+def test_hv_stack_skips_catalog_model(flh48100ug1_response: dict[str, Any]) -> None:
     # 1402048100 is the FLH48100UCG1 control module's code, not the stack's model.
-    raw = {**lux_y_48100hg01_response, "DevSN": "140204810000000000"}
+    raw = {**flh48100ug1_response, "DevSN": "140204810000000000"}
     data = select_profile(raw).parse(raw)
 
     assert data["model"] is None

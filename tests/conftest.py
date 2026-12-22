@@ -104,6 +104,13 @@ def fla48460tg2_response() -> dict[str, Any]:
 
 
 @pytest.fixture
+def flh48100ug1_response() -> dict[str, Any]:
+    """Raw device JSON reported by a 5-module FLH48100UG1 HV stack (see PR #108)."""
+    path = Path(__file__).parent / "fixtures" / "flh48100ug1_response.json"
+    return json.loads(path.read_text())
+
+
+@pytest.fixture
 def flh48100ug2_response() -> dict[str, Any]:
     """Raw device JSON reported by a 6-module FLH48100UG2 HV stack (see issue #168)."""
     path = Path(__file__).parent / "fixtures" / "flh48100ug2_response.json"
@@ -133,7 +140,7 @@ def lux_x_96050hg01_response() -> dict[str, Any]:
 
 @pytest.fixture
 def lux_y_48100hg01_response() -> dict[str, Any]:
-    """Raw device JSON reported by a 5-module LUX-Y-48100HG01 HV stack (see PR #108)."""
+    """Raw device JSON reported by a 12-module LUX-Y-48100HG01 HV stack (see issue #167)."""
     path = Path(__file__).parent / "fixtures" / "lux_y_48100hg01_response.json"
     return json.loads(path.read_text())
 

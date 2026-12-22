@@ -37,6 +37,7 @@ VERIFIED: set[tuple[int, int, str]] = {
     (112, 7353, "FLB48314TG1-H"),
     (112, 7500, "FLA48460TG2-EU"),
     (119, 101, "LUX-X-96050HCG01"),
+    (119, 200, "LUX-Y-48100HCG01"),
 }
 # Some readings compared, but not enough to call the profile verified.
 PARTIAL: set[tuple[int, int, str]] = {(119, 201, "FLH48100UCG1")}
