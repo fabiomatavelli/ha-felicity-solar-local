@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.16.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.15.0...v1.16.0) (2026-12-21)
+
+
+### Features
+
+* add a problem binary sensor for battery faults ([#153](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/153)) ([cb354fb](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/cb354fbe659827e0de6e6cfcf9a5efa52ce00035))
+* **config_flow:** add the battery's MAC address from DHCP discovery ([#163](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/163)) ([30536ae](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/30536aef5920f5bb1464f8d6b4ccf51858b9e3f3))
+* **profiles:** add bank values to the LUX-Y-48300LG01 (SubType 7300) ([#161](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/161)) ([d543bbe](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/d543bbe88fb0250ac70fd11dde98bdb1760e878e))
+* **sensor:** add a Wi-Fi signal sensor ([#160](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/160)) ([63b14b9](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/63b14b99246cc65e81c38ff3f928d037d3dc1027))
+* **sensor:** rename Capacity to Capacity reported by BMS ([#156](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/156)) ([60d66fc](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/60d66fce97db69345c55c71d2544fb2dee6fde15))
+* **sensor:** show the serial number on the device page instead of as a sensor ([#152](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/152)) ([ec6330e](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/ec6330e4a73d243234faf3785a3eeb62a7a3f048))
+* **sensor:** show the Type/SubType codes as the device's model ID ([#157](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/157)) ([b8c9c1c](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/b8c9c1c5e567e53f727a4a3ea31c11b48716b5bb))
+
+
+### Bug Fixes
+
+* **api:** reject readings where the pack's own voltage is zero ([#155](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/155)) ([cea7c88](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/cea7c885703e172e1f10a37bd768fe7e26c63833))
+* **config_flow:** discover batteries that announce themselves as Bouffalolab_BL602 ([#159](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/159)) ([c800533](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/c800533eef39f7828cd7677ac3be1d374454126d))
+* **config_flow:** reload once after reconfiguring a battery ([#164](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/164)) ([dd6ea0b](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/dd6ea0b2db1302655898c1a25cea7e5b4bd7fa7f))
+
 ## [1.15.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.14.0...v1.15.0) (2026-12-20)
 
 
