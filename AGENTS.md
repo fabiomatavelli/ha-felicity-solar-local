@@ -25,10 +25,7 @@ bumps major.
 
 Never commit or push directly to `main`. Create a branch and open a PR (`gh pr create`) so the
 maintainer can review before merging - even for changes that are already tested and CI-green.
-This is also what the repo's CI is built around: `edge-prerelease.yml` republishes a single
-rolling `edge` prerelease on every push to `main` (not per-PR, to avoid an ever-growing pile
-of stale tags), and `commitlint.yml` checks the PR title against Conventional Commits (which matters
-since a squash-merge uses the PR title as the commit `release-please` sees on `main`).
+This is also what the repo's CI is built around: `release-please.yml` publishes a numbered prerelease (e.g. `v1.16.0-pre.1`) for every push to `main` that changes the integration, and `commitlint.yml` checks the PR title against Conventional Commits (which matters since a squash-merge uses the PR title as the commit `release-please` sees on `main`).
 
 ## Before committing
 

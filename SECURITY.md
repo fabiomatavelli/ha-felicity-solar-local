@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest release of Felicity Solar Local receives security fixes. Please update to it before reporting an issue. The rolling `edge` prerelease is fixed on a best-effort basis, and older releases are not patched.
+Only the latest release of Felicity Solar Local receives security fixes. Please update to it before reporting an issue. Prereleases are fixed on a best-effort basis, and older releases are not patched.
 
 ## Reporting a vulnerability
 

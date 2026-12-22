@@ -38,3 +38,53 @@ jobs:
             { print }
           ' body.md > new-body.md
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$pr" -F body=@new-body.md --silent
+
+  # Publishes every change to the integration as v<next version>-pre.<n>. release-please ignores
+  # these tags, since it only looks for the version in its manifest.
+  prerelease:
+    needs: release-please
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Publish a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          integration=custom_components/felicity_solar_local
+          if git diff --quiet "$BEFORE" HEAD -- "$integration"; then
+            echo "::notice::The integration didn't change, so no prerelease"
+            exit 0
+          fi
+          # No release PR: this push is the stable release itself, or has nothing to release yet.
+          version=$(gh pr list --head release-please--branches--main --state open \
+            --json title,isCrossRepository \
+            --jq 'map(select(.isCrossRepository | not))[0].title // empty | split(" ") | last')
+          if [ -z "$version" ]; then
+            echo "::notice::No open release PR, so no prerelease"
+            exit 0
+          fi
+
+          last=$(git tag --list "v$version-pre.*" | sed 's/.*-pre\.//' | sort -n | tail -1)
+          next="$version-pre.$((${last:-0} + 1))"
+          if [ -n "$last" ]; then
+            previous="v$version-pre.$last"
+          else
+            previous="v$(jq -r '."."' .release-please-manifest.json)"
+          fi
+
+          # Home Assistant shows the version in manifest.json, so the tag points to a commit
+          # outside main that sets it.
+          jq --arg version "$next" '.version = $version' "$integration/manifest.json" > manifest.tmp
+          mv manifest.tmp "$integration/manifest.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: prerelease $next" -- "$integration/manifest.json"
+          git tag "v$next"
+          git push origin "v$next"
+
+          (cd "$integration" && zip -r "$GITHUB_WORKSPACE/felicity_solar_local.zip" .)
+          gh release create "v$next" felicity_solar_local.zip --verify-tag --prerelease \
+            --title "v$next" --generate-notes --notes-start-tag "$previous"
