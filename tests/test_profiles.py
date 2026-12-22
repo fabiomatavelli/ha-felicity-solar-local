@@ -9,6 +9,7 @@ import homeassistant.util.dt as dt_util
 import pytest
 
 from custom_components.felicity_solar_local.profiles import (
+    _HV_119_SENSORS,
     DEFAULT_PROFILE,
     FLA24100_PROFILE,
     FLA24460_EU_PROFILE,
@@ -702,7 +703,7 @@ def test_select_profile_matches_flh48100ug2(flh48100ug2_response: dict[str, Any]
     profile = select_profile(flh48100ug2_response)
     assert profile is FLH48100UG2_PROFILE
     assert profile.confidence == "verified"
-    assert profile.sensors == FLH48100UG1_PROFILE.sensors
+    assert profile.sensors == _HV_119_SENSORS
 
 
 def test_flh48100ug2_matches_vendor_app(flh48100ug2_response: dict[str, Any]) -> None:
@@ -751,7 +752,7 @@ def test_select_profile_matches_lux_y_48100hg01(lux_y_48100hg01_response: dict[s
     assert profile is LUX_Y_48100HG01_PROFILE
     assert profile.name == "LUX-Y-48100HG01"
     assert profile.confidence == "verified"
-    assert profile.sensors == FLH48100UG1_PROFILE.sensors
+    assert profile.sensors == _HV_119_SENSORS
 
 
 def test_lux_y_48100hg01_matches_vendor_app(lux_y_48100hg01_response: dict[str, Any]) -> None:
