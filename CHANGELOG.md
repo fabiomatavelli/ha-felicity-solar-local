@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.16.0...v1.17.0) (2026-12-22)
+
+
+### Features
+
+* **profiles:** add verified LUX-Y-48100HG01 (SubType 200) and FLH48100UG2 (SubType 202), rename SubType 201 to FLH48100UG1 ([#169](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/169)) ([f94e433](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/f94e433873b9c6eab510a2c64f792ee109aab6df))
+
 ## [1.16.0](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.15.0...v1.16.0) (2026-12-21)
 
 
