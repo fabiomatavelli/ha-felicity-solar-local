@@ -16,6 +16,7 @@ from custom_components.felicity_solar_local.profiles import (
     FLA48300_PROFILE,
     FLA48460TG2_PROFILE,
     FLB48314TG1H_PROFILE,
+    FLH48100UG2_PROFILE,
     LUX_E_48100LG03_PROFILE,
     LUX_E_48250LG03_PROFILE,
     LUX_X_96050HG01_PROFILE,
@@ -597,6 +598,7 @@ def test_is_inverter_payload_detects_type81_inverter(
         "fla48171_eu_response",
         "fla48300_response",
         "fla48460tg2_response",
+        "flh48100ug2_response",
         "lux_e_48100lg03_response",
         "lux_e_48250lg03_response",
         "lux_x_96050hg01_response",
@@ -689,6 +691,52 @@ def test_lux_x_96050hg01_matches_vendor_app(lux_x_96050hg01_response: dict[str, 
     assert data["cell_1_voltage"] == 3.284
     assert data["charge_voltage_limit"] == 710.4
     assert data["discharge_voltage_limit"] == 518.4
+
+
+# --- Felicity FLH48100UG2 high-voltage stack, Type 119 / SubType 202 (issue #168) ---
+
+
+def test_select_profile_matches_flh48100ug2(flh48100ug2_response: dict[str, Any]) -> None:
+    profile = select_profile(flh48100ug2_response)
+    assert profile is FLH48100UG2_PROFILE
+    assert profile.confidence == "best_effort"
+    assert profile.sensors == LUX_Y_48100HG01_PROFILE.sensors
+
+
+def test_flh48100ug2_decodes_hv_layout(flh48100ug2_response: dict[str, Any]) -> None:
+    data = FLH48100UG2_PROFILE.parse(flh48100ug2_response)
+    assert data["voltage"] == 325.1
+    assert data["current"] == 9.3
+    assert data["charging_state"] == "charging"
+    assert data["soc"] == 20.0
+    assert data["soh"] == 97.0
+    assert data["capacity"] == 100.0
+    # BtemList holds unrelated fields; BTemp[0] is the bank max/min, BTemp[1] = [1, 1026].
+    assert data["temperature_1"] is None
+    assert (data["temperature_max"], data["temperature_min"]) == (10.0, 9.0)
+    assert (data["temperature_max_module"], data["temperature_max_probe"]) == (1, 2)
+    assert (data["temperature_min_module"], data["temperature_min_probe"]) == (5, 3)
+    # BMaxMin[1] = [1292, 523]: module 6 cell 13 and module 3 cell 12.
+    assert (data["max_cell_voltage"], data["min_cell_voltage"]) == (3.395, 3.378)
+    assert (data["max_cell_module"], data["max_cell_index"]) == (6, 13)
+    assert (data["min_cell_module"], data["min_cell_index"]) == (3, 12)
+    assert (data["max_cell_number"], data["min_cell_number"]) == (93, 44)
+    # 6 modules (BMSpara[0][0]); the slots past them stay missing rather than 0 V.
+    assert [data[f"hv_module_{i}_voltage"] for i in range(1, 7)] == [
+        54.12,
+        54.01,
+        53.94,
+        54.15,
+        54.08,
+        54.12,
+    ]
+    assert data["hv_module_7_voltage"] is None
+    assert data["cell_6_voltage"] == 3.386
+    assert data["charge_voltage_limit"] == 355.2
+    assert data["discharge_voltage_limit"] == 259.2
+    assert data["charge_current_limit"] is None
+    # 1403048100 is the FLH48100UCG2 control module's code, not the stack's model.
+    assert data["model"] is None
 
 
 # --- Felicity LUX-Y-48100HG01 high-voltage stack, Type 119 / SubType 201 ---

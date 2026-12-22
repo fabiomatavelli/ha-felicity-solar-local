@@ -111,6 +111,13 @@ def lux_e_48100lg03_response() -> dict[str, Any]:
 
 
 @pytest.fixture
+def flh48100ug2_response() -> dict[str, Any]:
+    """Raw device JSON reported by a 6-module FLH48100UG2 HV stack (see issue #168)."""
+    path = Path(__file__).parent / "fixtures" / "flh48100ug2_response.json"
+    return json.loads(path.read_text())
+
+
+@pytest.fixture
 def lux_e_48250lg03_response() -> dict[str, Any]:
     """Raw device JSON reported by a LUX-E-48250LG03 (see issue #73); the FLA48200-P (#129) shares this profile."""
     path = Path(__file__).parent / "fixtures" / "lux_e_48250lg03_response.json"

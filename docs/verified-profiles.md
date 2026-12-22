@@ -69,6 +69,14 @@ Type 112 / SubType 7353. 51.2 V/314 Ah, 16-cell pack. The reference model this i
 - **Checked:** field names and scaling, live against the same battery's readings from Felicity's cloud API; temperatures, live against the vendor app on two packs; cycle count (sent since its WiFi module went to firmware 2.19), against the vendor app; [bank values](#bank-values), live on a bank of four packs (one FLB48314TG1, three FLB48314TG1-H) while charging and a bank of two FLB48314TG1-H while charging and discharging, against the sum of the packs' own currents and limits, but not against the vendor app.
 - **Caveat:** the `capacity` sensor reads 350 Ah, while the vendor app and nameplate say 314 Ah (see [Capacity](#capacity)).
 
+### FLH48100UG2
+
+⚠️ Best effort. Type 119 / SubType 202. High-voltage stack of FLH48100UMG2 modules (51.2 V/100 Ah, 16 cells each), reported in [#168](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/168). The battery identifies as its FLH48100UCG2 control module.
+
+- **Tested as:** a 6-module (96-cell) stack, ~325 V while charging.
+- **Checked:** the payload has the same layout as the [LUX-Y-48100HG01](#lux-y-48100hg01): 6 module voltages that add up to the bank voltage, and cell-voltage and temperature extrema whose packed positions decode to valid modules, cells and probes. Nothing has been compared with the vendor app yet.
+- **Caveats:** the same as the LUX-Y-48100HG01, whose sensors and limits it shares: the 16 cell voltages are Module 1's only, individual temperature probes are hidden, and current limits are suppressed.
+
 ### LUX-E-48100LG03
 
 Type 112 / SubType 7100. 48 V/100 Ah, 16-cell pack. Reported in [#59](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/59).

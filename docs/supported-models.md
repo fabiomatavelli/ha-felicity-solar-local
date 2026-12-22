@@ -203,6 +203,15 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 |---|---|---|---|
 | FLH48100UCG1 | 100 Ah | 5.12 kWh | ⚠️ Partial |
 
+### Type 119 / SubType 202
+
+Profile: [FLH48100UG2](verified-profiles.md#flh48100ug2)
+
+| Model | Rated capacity | Rated energy | Status |
+|---|---|---|---|
+| FLH48100UCG2 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
+| FLH48100UMG2 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
+
 ## Untested models
 
 ### Type 112 / SubType 1400
@@ -721,13 +730,6 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | LUX-Y-48100HCG01 | 100 Ah | 5.12 kWh | ⚪ Untested |
-
-### Type 119 / SubType 202
-
-| Model | Rated capacity | Rated energy | Status |
-|---|---|---|---|
-| FLH48100UCG2 | 100 Ah | 5.12 kWh | ⚪ Untested |
-| FLH48100UMG2 | 100 Ah | 5.12 kWh | ⚪ Untested |
 
 ### Type 119 / SubType 203
 

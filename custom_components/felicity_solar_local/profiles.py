@@ -773,7 +773,7 @@ def _hv119_module_count(raw: dict[str, Any]) -> int:
 def _hv119_location(
     raw: dict[str, Any], key: str, col: int, *, max_position: int, module_count: int
 ) -> tuple[int, int] | None:
-    """Decode packed Type 119 (SubType 101/201) module and cell/probe position.
+    """Decode packed Type 119 (SubType 101/201/202) module and cell/probe position.
 
     The high byte is the zero-based module index, the low byte is the
     zero-based cell/probe index. Codes 12 and 258 are 1/13 and 2/3.
@@ -789,8 +789,9 @@ def _hv119_location(
     return module_index + 1, within_module_index + 1
 
 
-# SubTypes sharing the Type 119 HV layout: 201 = LUX-Y-48100HG01, 101 = LUX-X-96050HG01.
-_HV_119_SUBTYPES = (101, 201)
+# SubTypes sharing the Type 119 HV layout: 201 = LUX-Y-48100HG01, 101 = LUX-X-96050HG01,
+# 202 = FLH48100UG2.
+_HV_119_SUBTYPES = (101, 201, 202)
 
 
 def parse_lux_y_48100hg01(raw: dict[str, Any]) -> dict[str, Any]:
@@ -800,7 +801,7 @@ def parse_lux_y_48100hg01(raw: dict[str, Any]) -> dict[str, Any]:
     response exposes only 16 individual values, not every cell in the stack.
     """
     if raw.get("Type") != 119 or raw.get("SubType") not in _HV_119_SUBTYPES:
-        raise ValueError("HV profile requires Type=119, SubType 101 or 201")
+        raise ValueError("HV profile requires Type=119, SubType 101, 201 or 202")
     data = parse_common(raw)
     module_count = _hv119_module_count(raw)
 
@@ -928,6 +929,21 @@ LUX_X_96050HG01_PROFILE = BatteryProfile(
     parse=parse_lux_y_48100hg01,
 )
 
+# Reported in issue #168: an FLH48100UG2 HV stack (Type=119, SubType=202) behind its
+# FLH48100UCG2 control module (DevSN prefix 1403048100), with the same payload layout as the
+# LUX-Y-48100HG01, so it reuses that parser and sensors. The BMS reports 6 modules of 16 cells
+# (BMSpara[0][0] = 6, 6 non-zero BatcelList[0] slots at ~54 V each) for a ~307 V/100 Ah stack.
+# Module voltages, BMaxMin and BTemp positions decode to valid modules and cells, but nothing
+# was cross-checked against the vendor app yet, so it stays best-effort.
+FLH48100UG2_PROFILE = BatteryProfile(
+    name="FLH48100UG2",
+    confidence="best_effort",
+    type_code=119,
+    subtype_code=202,
+    sensors=LUX_Y_48100HG01_PROFILE.sensors,
+    parse=parse_lux_y_48100hg01,
+)
+
 
 # Fallback for any Felicity battery reporting a Type/SubType we haven't verified yet.
 # Same field shape/scaling as the verified profile (the protocol is believed to be shared
@@ -947,6 +963,7 @@ PROFILES: tuple[BatteryProfile, ...] = (
     FLA48300_PROFILE,
     FLA48460TG2_PROFILE,
     FLB48314TG1H_PROFILE,
+    FLH48100UG2_PROFILE,
     LUX_E_48100LG03_PROFILE,
     LUX_E_48250LG03_PROFILE,
     LUX_X_96050HG01_PROFILE,
