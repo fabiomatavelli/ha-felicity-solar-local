@@ -91,7 +91,7 @@ BANK_KEYS = (
 )
 
 # Sensors backed by a field only some firmware versions send (see parse_common()), by a
-# module slot only some HV stack sizes fill (see parse_lux_y_48100hg01()), by a catalog
+# module slot only some HV stack sizes fill (see parse_hv_119()), by a catalog
 # match on the serial number (see models.py, and _heating_state()), or by a bank of at least
 # two packs (see _bank_values()). sensor.py only creates these when the first
 # reading actually carries a value, rather than leaving an entity stuck at "unknown" forever
@@ -794,7 +794,7 @@ def _hv119_location(
 _HV_119_SUBTYPES = (101, 200, 201, 202)
 
 
-def parse_lux_y_48100hg01(raw: dict[str, Any]) -> dict[str, Any]:
+def parse_hv_119(raw: dict[str, Any]) -> dict[str, Any]:
     """Best-effort HV local bank extrema and one partial 16-cell sample.
 
     Each module has 16 cells, but BatcelList[1] in the observed local
@@ -855,7 +855,7 @@ def parse_lux_y_48100hg01(raw: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
-_HV_119_201_MODULE_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
+_HV_119_MODULE_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
     SensorEntityDescription(
         key=f"hv_module_{i}_voltage",
         translation_key="hv_module_voltage",
@@ -869,7 +869,7 @@ _HV_119_201_MODULE_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
     for i in range(1, HV_MAX_MODULES + 1)
 )
 
-_HV_119_201_POSITION_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
+_HV_119_POSITION_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
     SensorEntityDescription(
         key=f"{prefix}_{suffix}",
         translation_key=f"{prefix}_{suffix}",
@@ -886,7 +886,7 @@ _HV_119_201_POSITION_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
 
 # Preserve the stable cell_N_voltage entity keys while making clear that they
 # describe module 1's 16 cells, not every cell across the entire HV stack.
-_HV_119_201_CELL_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
+_HV_119_CELL_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
     replace(
         desc,
         translation_key="module_1_cell_voltage",
@@ -902,6 +902,9 @@ _HV_119_201_CELL_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
     }
 )
 
+# Every Type 119 HV profile shares these sensors and parse_hv_119().
+_HV_119_SENSORS = _HV_119_CELL_SENSORS + _HV_119_POSITION_SENSORS + _HV_119_MODULE_SENSORS
+
 
 # Named LUX-Y-48100HG01 until #167 showed that this is the SubType 200 stack's product name;
 # Felicity sells the FLH48100UCG1-controlled stack as the FLH48100UG1.
@@ -910,8 +913,8 @@ FLH48100UG1_PROFILE = BatteryProfile(
     confidence="best_effort",
     type_code=119,
     subtype_code=201,
-    sensors=_HV_119_201_CELL_SENSORS + _HV_119_201_POSITION_SENSORS + _HV_119_201_MODULE_SENSORS,
-    parse=parse_lux_y_48100hg01,
+    sensors=_HV_119_SENSORS,
+    parse=parse_hv_119,
 )
 
 # Reported in issue #167: a LUX-Y-48100HG01 HV stack (Type=119, SubType=200) behind its
@@ -926,8 +929,8 @@ LUX_Y_48100HG01_PROFILE = BatteryProfile(
     confidence="verified",
     type_code=119,
     subtype_code=200,
-    sensors=FLH48100UG1_PROFILE.sensors,
-    parse=parse_lux_y_48100hg01,
+    sensors=_HV_119_SENSORS,
+    parse=parse_hv_119,
 )
 
 # Reported in issue #122: a LUX-X-96050HG01 HV stack (Type=119, SubType=101) behind its
@@ -943,8 +946,8 @@ LUX_X_96050HG01_PROFILE = BatteryProfile(
     confidence="verified",
     type_code=119,
     subtype_code=101,
-    sensors=FLH48100UG1_PROFILE.sensors,
-    parse=parse_lux_y_48100hg01,
+    sensors=_HV_119_SENSORS,
+    parse=parse_hv_119,
 )
 
 # Reported in issue #168: an FLH48100UG2 HV stack (Type=119, SubType=202) behind its
@@ -960,8 +963,8 @@ FLH48100UG2_PROFILE = BatteryProfile(
     confidence="verified",
     type_code=119,
     subtype_code=202,
-    sensors=FLH48100UG1_PROFILE.sensors,
-    parse=parse_lux_y_48100hg01,
+    sensors=_HV_119_SENSORS,
+    parse=parse_hv_119,
 )
 
 
