@@ -234,11 +234,11 @@ async def test_stale_cycle_count_entity_removed_when_firmware_omits_it(
 
 
 async def test_hv_module_sensors_match_stack_size(
-    hass: HomeAssistant, lux_y_48100hg01_response: dict[str, Any]
+    hass: HomeAssistant, flh48100ug1_response: dict[str, Any]
 ) -> None:
     # A 4-module stack: module 5 is dropped (also an entity left over from the fixed
     # 5-module profile), and no entities are created for the unused slots 6-16.
-    response = lux_y_48100hg01_response
+    response = flh48100ug1_response
     response["BMSpara"] = [[4, 15]]
     response["BatcelList"][0][4] = 0
     response["DevSN"] = serial = "1402048100000000001"  # the fixture's serial was stripped

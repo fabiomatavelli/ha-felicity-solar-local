@@ -195,13 +195,30 @@ Profile: [LUX-X-96050HG01](verified-profiles.md#lux-x-96050hg01)
 | FHU48100-M | 100 Ah | 2.56 kWh | 🟢 Expected to work |
 | [LUX-X-96050HCG01](https://eu.felicitysolar.com/product/lux-x-96050hg01/) | 50 Ah | 2.56 kWh | ✅ Verified |
 
-### Type 119 / SubType 201
+### Type 119 / SubType 200
 
 Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
+| LUX-Y-48100HCG01 | 100 Ah | 5.12 kWh | ✅ Verified |
+
+### Type 119 / SubType 201
+
+Profile: [FLH48100UG1](verified-profiles.md#flh48100ug1)
+
+| Model | Rated capacity | Rated energy | Status |
+|---|---|---|---|
 | FLH48100UCG1 | 100 Ah | 5.12 kWh | ⚠️ Partial |
+
+### Type 119 / SubType 202
+
+Profile: [FLH48100UG2](verified-profiles.md#flh48100ug2)
+
+| Model | Rated capacity | Rated energy | Status |
+|---|---|---|---|
+| FLH48100UCG2 | 100 Ah | 5.12 kWh | ✅ Verified |
+| FLH48100UMG2 | 100 Ah | 5.12 kWh | 🟢 Expected to work |
 
 ## Untested models
 
@@ -715,19 +732,6 @@ Profile: [LUX-Y-48100HG01](verified-profiles.md#lux-y-48100hg01)
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | FLH96050SCG2-H | 50 Ah | 2.56 kWh | ⚪ Untested |
-
-### Type 119 / SubType 200
-
-| Model | Rated capacity | Rated energy | Status |
-|---|---|---|---|
-| LUX-Y-48100HCG01 | 100 Ah | 5.12 kWh | ⚪ Untested |
-
-### Type 119 / SubType 202
-
-| Model | Rated capacity | Rated energy | Status |
-|---|---|---|---|
-| FLH48100UCG2 | 100 Ah | 5.12 kWh | ⚪ Untested |
-| FLH48100UMG2 | 100 Ah | 5.12 kWh | ⚪ Untested |
 
 ### Type 119 / SubType 203
 

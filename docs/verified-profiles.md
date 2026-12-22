@@ -69,6 +69,23 @@ Type 112 / SubType 7353. 51.2 V/314 Ah, 16-cell pack. The reference model this i
 - **Checked:** field names and scaling, live against the same battery's readings from Felicity's cloud API; temperatures, live against the vendor app on two packs; cycle count (sent since its WiFi module went to firmware 2.19), against the vendor app; [bank values](#bank-values), live on a bank of four packs (one FLB48314TG1, three FLB48314TG1-H) while charging and a bank of two FLB48314TG1-H while charging and discharging, against the sum of the packs' own currents and limits, but not against the vendor app.
 - **Caveat:** the `capacity` sensor reads 350 Ah, while the vendor app and nameplate say 314 Ah (see [Capacity](#capacity)).
 
+### FLH48100UG1
+
+⚠️ Partial. Type 119 / SubType 201. 51.2 V/100 Ah, 16-cell high-voltage modules, reported in [#108](https://github.com/fabiomatavelli/ha-felicity-solar-local/pull/108). The battery identifies as its FLH48100UCG1 control module (that's the model and serial the Felicity app shows). This profile was called LUX-Y-48100HG01 until [#167](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/167) showed that name belongs to the SubType 200 stack.
+
+- **Tested as:** a 5-module (80-cell) stack.
+- **Checked:** bank voltage, SOC/SOH, bank cell-voltage and temperature extrema, their packed module/cell or probe locations (temperature probe positions cross-checked with Felicity Shine on 2026-11-13), one voltage per module, and the 16 Module 1 cell voltages exposed by local WiFi (confirmed via bank-wide extrema in multiple samples).
+- **Caveats:** it's **not** a complete 80-cell readout. Individual temperature probes are hidden, and the reported 100 A current limit fields are suppressed because their operational semantics are unverified.
+- **Other stack sizes:** the module count comes from the payload (`BMSpara[0][0]`, shown in the app as "Series And Parallel Quantity"), with up to 16 module voltage sensors created only for the modules present. On this model only a 5-module stack has been tested, so other sizes are best-effort (see [#113](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/113)).
+
+### FLH48100UG2
+
+Type 119 / SubType 202. High-voltage stack of FLH48100UMG2 modules (51.2 V/100 Ah, 16 cells each), reported in [#168](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/168). The battery identifies as its FLH48100UCG2 control module.
+
+- **Tested as:** a 6-module (96-cell) stack, 307.2 V/100 Ah (30.72 kWh).
+- **Checked:** voltage, current, power, capacity, bank temperature extrema with their module/probe positions, the min cell voltage and its position, the 6 module voltages, the module count and voltage limits, against the vendor app. The app's SOC (1 % lower) and max-cell position lagged the payload, because the app aggregates its data with a delay.
+- **Caveats:** it has the same payload layout as the [FLH48100UG1](#flh48100ug1), so it shares its sensors and limits. It's **not** a complete cell readout: the 16 cell voltages are Module 1's only, individual temperature probes are hidden, and current limits are suppressed (100 A in the app).
+
 ### LUX-E-48100LG03
 
 Type 112 / SubType 7100. 48 V/100 Ah, 16-cell pack. Reported in [#59](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/59).
@@ -90,16 +107,15 @@ Type 119 / SubType 101. High-voltage stack, reported in [#122](https://github.co
 
 - **Tested as:** a 614.4 V/50 Ah (30.72 kWh) stack that the BMS reports as 12 modules of 16 cells.
 - **Checked:** voltage, current (the battery's raw sign is negative while discharging; the integration inverts it by default), SOC, capacity, bank temperature and cell-voltage extrema with their module/probe or cell positions, module voltages and voltage limits, against the vendor app.
-- **Caveats:** it has the same payload layout as the [LUX-Y-48100HG01](#lux-y-48100hg01), so it shares its sensors and limits. It's **not** a complete cell readout: the 16 cell voltages are Module 1's only, individual temperature probes are hidden, and current limits are suppressed.
+- **Caveats:** it has the same payload layout as the [FLH48100UG1](#flh48100ug1), so it shares its sensors and limits. It's **not** a complete cell readout: the 16 cell voltages are Module 1's only, individual temperature probes are hidden, and current limits are suppressed.
 
 ### LUX-Y-48100HG01
 
-⚠️ Partial. Type 119 / SubType 201. 51.2 V/100 Ah, 16-cell high-voltage modules, reported in [#108](https://github.com/fabiomatavelli/ha-felicity-solar-local/pull/108). The battery identifies as its FLH48100UCG1 control module (that's the model and serial the Felicity app shows).
+Type 119 / SubType 200. High-voltage stack of 51.2 V/100 Ah, 16-cell modules, reported in [#167](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/167). The battery identifies as its LUX-Y-48100HCG01 control module.
 
-- **Tested as:** a 5-module (80-cell) stack.
-- **Checked:** bank voltage, SOC/SOH, bank cell-voltage and temperature extrema, their packed module/cell or probe locations (temperature probe positions cross-checked with Felicity Shine on 2026-11-13), one voltage per module, and the 16 Module 1 cell voltages exposed by local WiFi (confirmed via bank-wide extrema in multiple samples).
-- **Caveats:** it's **not** a complete 80-cell readout. Individual temperature probes are hidden, and the reported 100 A current limit fields are suppressed because their operational semantics are unverified.
-- **Other stack sizes:** the module count comes from the payload (`BMSpara[0][0]`, shown in the app as "Series And Parallel Quantity"), with up to 16 module voltage sensors created only for the modules present. On this model only a 5-module stack has been tested, so other sizes are best-effort (see [#113](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/113)).
+- **Tested as:** a 12-module (192-cell) stack, 641 V/100 Ah (61.44 kWh).
+- **Checked:** voltage, current, SOC, capacity, bank temperature and cell-voltage extrema with their module/probe or cell positions, the 12 module voltages, the module count and voltage limits, against the vendor app.
+- **Caveats:** it has the same payload layout as the [FLH48100UG1](#flh48100ug1), so it shares its sensors and limits. It's **not** a complete cell readout: the 16 cell voltages are Module 1's only, individual temperature probes are hidden, and current limits are suppressed (100 A in the app).
 
 ### LUX-Y-48300LG01
 

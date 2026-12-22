@@ -135,10 +135,12 @@ These are the models whose readings were compared with Felicity's app or cloud:
 | FLA48200-P | 51.2 V/205 Ah | 112 / 7250 | ✅ Verified | [Details](docs/verified-profiles.md#lux-e-48250lg03) |
 | FLA48460TG2-EU (GT2) | 48 V/460 Ah | 112 / 7500 | ✅ Verified | [Details](docs/verified-profiles.md#fla48460tg2-eu-gt2) |
 | FLB48314TG1-H | 51.2 V/314 Ah | 112 / 7353 | ✅ Verified | [Details](docs/verified-profiles.md#flb48314tg1-h) |
+| FLH48100UG1 (FLH48100UCG1) | High-voltage stack | 119 / 201 | ⚠️ Partial | [Details](docs/verified-profiles.md#flh48100ug1) |
+| FLH48100UG2 (FLH48100UCG2) | High-voltage stack | 119 / 202 | ✅ Verified | [Details](docs/verified-profiles.md#flh48100ug2) |
 | LUX-E-48100LG03 | 48 V/100 Ah | 112 / 7100 | ✅ Verified | [Details](docs/verified-profiles.md#lux-e-48100lg03) |
 | LUX-E-48250LG03 | 48 V/250 Ah | 112 / 7250 | ✅ Verified | [Details](docs/verified-profiles.md#lux-e-48250lg03) |
 | LUX-X-96050HG01 (LUX-X-96050HCG01) | High-voltage stack | 119 / 101 | ✅ Verified | [Details](docs/verified-profiles.md#lux-x-96050hg01) |
-| LUX-Y-48100HG01 (FLH48100UCG1) | High-voltage stack | 119 / 201 | ⚠️ Partial | [Details](docs/verified-profiles.md#lux-y-48100hg01) |
+| LUX-Y-48100HG01 (LUX-Y-48100HCG01) | High-voltage stack | 119 / 200 | ✅ Verified | [Details](docs/verified-profiles.md#lux-y-48100hg01) |
 | LUX-Y-48300LG01 (FLA48300) | 48 V/300 Ah | 112 / 7300 | ✅ Verified | [Details](docs/verified-profiles.md#lux-y-48300lg01) |
 | Felicity inverters (e.g. Type 81 three-phase hybrid) | — | — | ❌ Not supported | See below |
 | Other Felicity WiFi batteries | — | — | 🟢 Expected to work or ⚪ untested | [Full list](docs/supported-models.md) |

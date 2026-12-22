@@ -743,17 +743,17 @@ LUX_E_48250LG03_PROFILE = BatteryProfile(
 )
 
 
-# Felicity Solar LUX-Y-48100HG01 high-voltage stack (five modules observed).
+# Felicity Solar FLH48100UG1 high-voltage stack (five modules observed).
 # Type=119, SubType=201: the payload comes from the stack's FLH48100UCG1 control module,
 # which is also the model and serial the Felicity app shows (DevSN prefix 1402048100).
 # Cross-checked against Felicity Shine and local observations. This is a BEST-EFFORT / PARTIAL mapping, not a full 80-cell
 # bank monitor or a source for charging/discharging safety decisions.
 #
 # The payload layout differs from the Type=112 low-voltage profiles; see
-# tests/fixtures/lux_y_48100hg01_response.json for a real payload.
+# tests/fixtures/flh48100ug1_response.json for a real payload.
 # The vendor app shows BatcelList[0] as 16 module-voltage slots, unused ones at 0.
 HV_MAX_MODULES = 16
-# Stack size assumed when BMSpara[0][0] is missing or out of range: the 5-module LUX-Y stack.
+# Stack size assumed when BMSpara[0][0] is missing or out of range: the 5-module FLH48100UG1 stack.
 # A 12-module LUX-X-96050HG01 (#122) also reported its own count there.
 HV_DEFAULT_MODULES = 5
 
@@ -762,7 +762,7 @@ def _hv119_module_count(raw: dict[str, Any]) -> int:
     """Number of modules in the stack, from BMSpara[0][0].
 
     The vendor app labels this field "Series And Parallel Quantity"; it read 5 on a
-    5-module LUX-Y stack (#108) and 2 on two parallel FLB48314TG1-H packs.
+    5-module FLH48100UG1 stack (#108) and 2 on two parallel FLB48314TG1-H packs.
     """
     count = _path(raw, "BMSpara", 0, 0)
     if type(count) is int and 1 <= count <= HV_MAX_MODULES:
@@ -773,7 +773,7 @@ def _hv119_module_count(raw: dict[str, Any]) -> int:
 def _hv119_location(
     raw: dict[str, Any], key: str, col: int, *, max_position: int, module_count: int
 ) -> tuple[int, int] | None:
-    """Decode packed Type 119 (SubType 101/201) module and cell/probe position.
+    """Decode packed Type 119 (SubType 101/200/201/202) module and cell/probe position.
 
     The high byte is the zero-based module index, the low byte is the
     zero-based cell/probe index. Codes 12 and 258 are 1/13 and 2/3.
@@ -789,8 +789,9 @@ def _hv119_location(
     return module_index + 1, within_module_index + 1
 
 
-# SubTypes sharing the Type 119 HV layout: 201 = LUX-Y-48100HG01, 101 = LUX-X-96050HG01.
-_HV_119_SUBTYPES = (101, 201)
+# SubTypes sharing the Type 119 HV layout: 101 = LUX-X-96050HG01, 200 = LUX-Y-48100HG01,
+# 201 = FLH48100UG1, 202 = FLH48100UG2.
+_HV_119_SUBTYPES = (101, 200, 201, 202)
 
 
 def parse_lux_y_48100hg01(raw: dict[str, Any]) -> dict[str, Any]:
@@ -800,7 +801,7 @@ def parse_lux_y_48100hg01(raw: dict[str, Any]) -> dict[str, Any]:
     response exposes only 16 individual values, not every cell in the stack.
     """
     if raw.get("Type") != 119 or raw.get("SubType") not in _HV_119_SUBTYPES:
-        raise ValueError("HV profile requires Type=119, SubType 101 or 201")
+        raise ValueError("HV profile requires Type=119, SubType 101, 200, 201 or 202")
     data = parse_common(raw)
     module_count = _hv119_module_count(raw)
 
@@ -902,8 +903,10 @@ _HV_119_201_CELL_SENSORS: tuple[SensorEntityDescription, ...] = tuple(
 )
 
 
-LUX_Y_48100HG01_PROFILE = BatteryProfile(
-    name="LUX-Y-48100HG01",
+# Named LUX-Y-48100HG01 until #167 showed that this is the SubType 200 stack's product name;
+# Felicity sells the FLH48100UCG1-controlled stack as the FLH48100UG1.
+FLH48100UG1_PROFILE = BatteryProfile(
+    name="FLH48100UG1",
     confidence="best_effort",
     type_code=119,
     subtype_code=201,
@@ -911,20 +914,53 @@ LUX_Y_48100HG01_PROFILE = BatteryProfile(
     parse=parse_lux_y_48100hg01,
 )
 
+# Reported in issue #167: a LUX-Y-48100HG01 HV stack (Type=119, SubType=200) behind its
+# LUX-Y-48100HCG01 control module (DevSN prefix 1000110034), with the same payload layout as
+# the FLH48100UG1, so it reuses that parser and sensors. The BMS reports 12 modules of 16 cells
+# (BMSpara[0][0] = 12, 12 non-zero BatcelList[0] slots at ~53.4 V each) for a 641 V/100 Ah,
+# 61.44 kWh stack. Voltage, current, SOC, capacity, BTemp extrema and positions, max/min cell
+# and positions, module voltages and voltage limits were cross-checked against the vendor app.
+# Its 100 A current limits also matched the app, but stay suppressed like the other HV stacks'.
+LUX_Y_48100HG01_PROFILE = BatteryProfile(
+    name="LUX-Y-48100HG01",
+    confidence="verified",
+    type_code=119,
+    subtype_code=200,
+    sensors=FLH48100UG1_PROFILE.sensors,
+    parse=parse_lux_y_48100hg01,
+)
+
 # Reported in issue #122: a LUX-X-96050HG01 HV stack (Type=119, SubType=101) behind its
-# LUX-X-96050HCG01 controller, with the same payload layout as the LUX-Y-48100HG01, so it
+# LUX-X-96050HCG01 controller, with the same payload layout as the FLH48100UG1, so it
 # reuses that parser and sensors. The BMS reports 12 modules of 16 cells (BMSpara[0][0] = 12,
 # 12 non-zero BatcelList[0] slots at ~52.4 V each) for a 614.4 V/50 Ah, 30.72 kWh stack.
 # Voltage, current (negative while discharging), SOC, capacity (50 Ah), BTemp extrema and
 # positions, max/min cell and positions, module voltages and voltage limits were
 # cross-checked against the vendor app. Its 50 A current limits also matched the app, but
-# stay suppressed like the LUX-Y's until that parser handles them per model.
+# stay suppressed like the FLH48100UG1's until that parser handles them per model.
 LUX_X_96050HG01_PROFILE = BatteryProfile(
     name="LUX-X-96050HG01",
     confidence="verified",
     type_code=119,
     subtype_code=101,
-    sensors=LUX_Y_48100HG01_PROFILE.sensors,
+    sensors=FLH48100UG1_PROFILE.sensors,
+    parse=parse_lux_y_48100hg01,
+)
+
+# Reported in issue #168: an FLH48100UG2 HV stack (Type=119, SubType=202) behind its
+# FLH48100UCG2 control module (DevSN prefix 1403048100), with the same payload layout as the
+# FLH48100UG1, so it reuses that parser and sensors. The BMS reports 6 modules of 16 cells
+# (BMSpara[0][0] = 6, 6 non-zero BatcelList[0] slots at ~54 V each) for a 307.2 V/100 Ah,
+# 30.72 kWh stack. Voltage, current, capacity, BTemp extrema and positions, min cell and position,
+# module voltages and voltage limits were cross-checked against the vendor app. Its SOC (1 %
+# lower) and max-cell position (module 6 cell 13 vs cell 9) lagged the payload, as the app
+# aggregates them with a delay. Its 100 A current limits matched the app but stay suppressed.
+FLH48100UG2_PROFILE = BatteryProfile(
+    name="FLH48100UG2",
+    confidence="verified",
+    type_code=119,
+    subtype_code=202,
+    sensors=FLH48100UG1_PROFILE.sensors,
     parse=parse_lux_y_48100hg01,
 )
 
@@ -947,6 +983,8 @@ PROFILES: tuple[BatteryProfile, ...] = (
     FLA48300_PROFILE,
     FLA48460TG2_PROFILE,
     FLB48314TG1H_PROFILE,
+    FLH48100UG1_PROFILE,
+    FLH48100UG2_PROFILE,
     LUX_E_48100LG03_PROFILE,
     LUX_E_48250LG03_PROFILE,
     LUX_X_96050HG01_PROFILE,
