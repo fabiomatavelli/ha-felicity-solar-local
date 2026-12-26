@@ -2,7 +2,7 @@
 
 # Supported battery models
 
-Every battery model in Felicity's product catalog (version 1.1.133), grouped by the `Type`/`SubType` codes the battery reports. The integration picks a profile by those codes, so all the models in a group are read the same way.
+Every battery model in Felicity's product catalog (version 1.1.134), grouped by the `Type`/`SubType` codes the battery reports. The integration picks a profile by those codes, so all the models in a group are read the same way.
 
 | Status | Meaning |
 |---|---|
@@ -668,7 +668,6 @@ Profile: [FLH48100UG2](verified-profiles.md#flh48100ug2)
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | FLA48628TG2 | 628 Ah | 32 kWh | ⚪ Untested |
-| [FLA48628TG2-EU](https://eu.felicitysolar.com/product/fla48628tg2-eu/) | 628 Ah | 32 kWh | ⚪ Untested |
 
 ### Type 112 / SubType 7654
 
@@ -676,6 +675,12 @@ Profile: [FLH48100UG2](verified-profiles.md#flh48100ug2)
 |---|---|---|---|
 | FLA48588TG2 | 588 Ah | 28.22 kWh | ⚪ Untested |
 | FLB48588TG1 | 588 Ah | 29.9 kWh | ⚪ Untested |
+
+### Type 112 / SubType 7703
+
+| Model | Rated capacity | Rated energy | Status |
+|---|---|---|---|
+| [FLA48628TG2-EU](https://eu.felicitysolar.com/product/fla48628tg2-eu/) | 628 Ah | 32 kWh | ⚪ Untested |
 
 ### Type 112 / SubType 7704
 
