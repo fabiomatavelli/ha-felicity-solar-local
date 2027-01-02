@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.2](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.17.1...v1.17.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **models:** update Felicity model catalog to 1.1.135 ([#175](https://github.com/fabiomatavelli/ha-felicity-solar-local/issues/175)) ([fe884f6](https://github.com/fabiomatavelli/ha-felicity-solar-local/commit/fe884f6a45135948b683b11b20a9b232552c6002))
+
 ## [1.17.1](https://github.com/fabiomatavelli/ha-felicity-solar-local/compare/v1.17.0...v1.17.1) (2026-12-26)
 
 
