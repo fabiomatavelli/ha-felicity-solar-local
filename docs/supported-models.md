@@ -2,7 +2,7 @@
 
 # Supported battery models
 
-Every battery model in Felicity's product catalog (version 1.1.134), grouped by the `Type`/`SubType` codes the battery reports. The integration picks a profile by those codes, so all the models in a group are read the same way.
+Every battery model in Felicity's product catalog (version 1.1.135), grouped by the `Type`/`SubType` codes the battery reports. The integration picks a profile by those codes, so all the models in a group are read the same way.
 
 | Status | Meaning |
 |---|---|
@@ -633,7 +633,7 @@ Profile: [FLH48100UG2](verified-profiles.md#flh48100ug2)
 |---|---|---|---|
 | HWS16KWH | 314 Ah | 16 kWh | ⚪ Untested |
 | LPBA48314TG1-P | 314 Ah | 15.07 kWh | ⚪ Untested |
-| LPBA48350-TG1-P | 350 Ah | 16.8 kWh | ⚪ Untested |
+| LPBA48350TG1-P | 350 Ah | 16.8 kWh | ⚪ Untested |
 
 ### Type 112 / SubType 7400
 
@@ -770,9 +770,7 @@ Profile: [FLH48100UG2](verified-profiles.md#flh48100ug2)
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
-| FLH48100UCG1-BE | 100 Ah | 5.12 kWh | ⚪ Untested |
 | FLH48100UCG2-BE | 100 Ah | 5.12 kWh | ⚪ Untested |
-| FLH48100UCG2-US | 100 Ah | 5.12 kWh | ⚪ Untested |
 
 ### Type 119 / SubType 303
 
@@ -780,8 +778,20 @@ Profile: [FLH48100UG2](verified-profiles.md#flh48100ug2)
 |---|---|---|---|
 | FLH96050SCG2-BE | 50 Ah | 2.56 kWh | ⚪ Untested |
 
+### Type 119 / SubType 304
+
+| Model | Rated capacity | Rated energy | Status |
+|---|---|---|---|
+| FLH48100UCG2-US | 100 Ah | 5.12 kWh | ⚪ Untested |
+
 ### Type 119 / SubType 305
 
 | Model | Rated capacity | Rated energy | Status |
 |---|---|---|---|
 | HWS48314UCG1 | 314 Ah | 16.07 kWh | ⚪ Untested |
+
+### Type 119 / SubType 307
+
+| Model | Rated capacity | Rated energy | Status |
+|---|---|---|---|
+| FLH48100UCG1-BE | 100 Ah | 5.12 kWh | ⚪ Untested |
